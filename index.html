@@ -723,6 +723,9 @@ W + Пробел|W + Space
 Октейн|Octane
 Угловатый хэтчбек, цепкий в поворотах|A boxy hatchback, grippy in turns
 Классика: ровный во всём|A classic, balanced all round
+Показать хитбоксы|Show hitboxes
+Скрыть хитбоксы|Hide hitboxes
+Отладка (видно только вам)|Debug (only you see it)
 ВПЕРЁД!|GO GO GO!
 ГОЛ!|GOAL!
 ДО ПЕРВОГО ГОЛА|NEXT GOAL WINS`.split('\n').map(l=>l.split('|')));
@@ -1175,7 +1178,7 @@ function admUI(){const w=$('adm');if(w.hidden)return;const B=(t,f,p)=>{const b=e
   ...(live?[...(training||!isDev()?[]:[el('small',{textContent:'Счёт'}),R(B(TN[0]+' +1',()=>admDo('score',[0,1])),B(TN[1]+' +1',()=>admDo('score',[1,1]))),R(B(TN[0]+' -1',()=>admDo('score',[0,-1])),B(TN[1]+' -1',()=>admDo('score',[1,-1]))),el('small',{textContent:'Время'}),R(B('+30 с',()=>admDo('time',30)),B('-30 с',()=>admDo('time',-30)))]),
    el('small',{textContent:'Гравитация'}),R(B('Луна',()=>admDo('grav',.35),G<G0*.6),B('Обычная',()=>admDo('grav',1),abs(G-G0)<.1),B('Тяжёлая',()=>admDo('grav',1.7),G>G0*1.2)),
    el('small',{textContent:'Поле'}),R(...(isDev()?[B('Мяч в центр',()=>admDo('ball',0))]:[]),B('Бесконечное турбо',()=>admDo('inf',adm.inf?0:1),!!adm.inf)),...(training||!isDev()?[]:[R(B('Остановить ботов',()=>admDo('fz',adm.fz?0:1),!!adm.fz),B('Завершить матч',()=>admDo('end',0)))])]:[el('p',{textContent:isDev()?'Счёт, время, гравитация и остальное появятся здесь во время матча.':'Гравитация и бесконечное турбо появятся здесь во время матча.'})]),
-  el('small',{textContent:'Объявление'}),R(i,B('Сказать',tell)),
+  el('small',{textContent:'Объявление'}),R(i,B('Сказать',tell)),...(isDev()?[el('small',{textContent:'Отладка (видно только вам)'}),R(B(hbOn?'Скрыть хитбоксы':'Показать хитбоксы',()=>{hbOn=!hbOn;applyHb();admUI()},hbOn))]:[]),
   ...(isDev()?[el('small',{textContent:'Аккаунты на этом устройстве'}),...PF.list.flatMap(q=>{const cur=q.id===PF.cur,rows=[el('div',{className:'pn'},el('b',{className:'nm'},...nameEls(roleOf(q.n)&&q.n===(pfNow()||{}).n?myName():q.n)),cur?el('span',{className:'cw',textContent:' · вы'}):null),R(...(cur?[]:[B('Войти',()=>admSwitch(q.id))]),B(admReveal===q.id?'Скрыть код':'Показать код',()=>{admReveal=admReveal===q.id?'':q.id;admUI()}))];if(admReveal===q.id)rows.push(el('div',{className:'cb'},el('code',{textContent:pfCodeOf(q)}),(()=>{const cp=el('button',{textContent:tr('Скопировать'),onclick:()=>copyText(cp,pfCodeOf(q))});return cp})()));return rows})]:[]),...(bl.length&&isDev()?[el('small',{textContent:'Баны и таймауты'}),...bl.map(q=>R(el('b',{},el('span',{className:'nm',textContent:q[1]}),' · ',el('span',{textContent:q[2]===0?'навсегда':'ещё '+banLeft(q)})),B('Снять',()=>banDo(q[0],q[1],-1))))]:[]));if(foc)i.focus()}
 setInterval(()=>{if(!$('adm').hidden&&!$('adm').matches(':hover'))admUI()},700);
 $('ab').onclick=e=>{e.currentTarget.blur();$('adm').hidden?admShow():admHide()};
@@ -2160,11 +2163,14 @@ function camera(dt,t){let fov=74;
   cam.position.copy(cp);if(shake>0){shake-=dt;cam.position.x+=(rnd()-.5)*shake*.5;cam.position.y+=(rnd()-.5)*shake*.5}cam.up.copy(cu);look.copy(p).addScaledVector(cu,1.9).addScaledVector(cd,6);cam.lookAt(look);fov=74+clamp((hero.v.length()-16)*.5,0,13)+(hero.on&&!calmFx?6:0)}}
  if((me||spec)&&st!=='over'&&cam.view)cam.clearViewOffset();if(cam.aspect<1&&!(spec&&scam===4))fov=min(fov*1.2,95);cam.fov=lerp(cam.fov,fov,1-Math.exp(-6*dt));cam.updateProjectionMatrix()}
 const q1=V();
+let hbOn=false,hbMat=null;
+function hbSync(c){if(!c.hbm){if(!hbOn)return;if(!hbMat)hbMat=new T.LineBasicMaterial({color:0x39ff6a,transparent:true,opacity:.9,depthTest:false});const e=c.hb,b=new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(e.x*2/1.08,e.y*2/1.08,e.z*2/1.08)),hbMat);b.renderOrder=999;b.frustumCulled=false;c.hbm=b;c.g.add(b)}c.hbm.visible=hbOn&&c.dead<=0}
+function applyHb(){for(const c of cars)hbSync(c)}
 function draw(dt,al){PT.value=time;
  if(st==='replay'){const i0=clamp(rep|0,0,rec.length-2),f=rec[i0],h=rec[i0+1],k=clamp(rep-i0,0,1),mix=(o,a,b)=>{o.position.set(lerp(a[0],b[0],k),lerp(a[1],b[1],k),lerp(a[2],b[2],k));if(o.position.distanceToSquared(q1.fromArray(b))>9)o.position.copy(q1);o.quaternion.fromArray(a,3).slerp(dq.fromArray(b,3),k)};
   if(i0+1<rec.gi){ballM.visible=true;mix(ballM,f.b,h.b)}else ballM.visible=false;cars.forEach((c,i)=>{const a=f.c[i];mix(c.g,a,h.c[i]);c.fl.visible=a[7];c.g.visible=!a[8]})}
  else{ballM.position.lerpVectors(ball.pp,ball.p,al);ballM.quaternion.slerpQuaternions(ball.pq,ball.q,al);for(const c of cars){c.g.visible=c.dead<=0;c.g.position.lerpVectors(c.pp,c.p,al);c.g.quaternion.slerpQuaternions(c.pq,c.q,al);c.fl.visible=c.on&&c.dead<=0}easeNet(dt)}
- for(const c of cars){for(const w of c.wh){w.sp.rotation.x+=c.sp*dt/w.r;if(w.front)w.h.rotation.y=-c.steer*.45}
+ for(const c of cars){hbSync(c);for(const w of c.wh){w.sp.rotation.x+=c.sp*dt/w.r;if(w.front)w.h.rotation.y=-c.steer*.45}
   if(dt)boostFx(c,c.tr,c.fl.visible&&c.g.visible,dt,c===me&&st!=='replay')}
  if(dt)boostTick(dt);heroFx(dt);
  if(!paused&&st!=='replay')for(const c of cars)if(c.dead<=0&&c.v.length()>FAST&&dt)for(const k of[-.6,.6]){a1.copy(c.g.position).addScaledVector(c.r,k).addScaledVector(c.f,-1.2).addScaledVector(c.u,-.25);emit(a1,h9.set(0,0,0),.4,f1c.set(TC[c.team]).lerp(WHT,.45).getHex(),.55,.42)}
