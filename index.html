@@ -190,6 +190,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:20px 0 0;font
 #adm h2{display:flex;justify-content:space-between;align-items:center;font:400 20px "Russo One",Rubik,sans-serif;margin:0;color:var(--sun)}#adm h2 button{flex:none;width:44px}#adm small{display:block;font-size:14px;margin:10px 0 4px}#adm p{margin:8px 0 0;font-size:15px}#adm .r{display:flex;gap:6px;margin-bottom:6px;align-items:center}#adm .r b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #adm button{flex:1;min-height:44px;border-radius:8px;background:#ffffff1f;font-size:14px;padding:0 8px}#adm .pn{margin:8px 0 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#adm button:disabled{opacity:.4}#adm .r b+button{flex:none;padding:0 14px}#adm button:hover{background:#ffffff38}#adm button[aria-pressed=true]{background:var(--paper);color:var(--ink)}#adm input{flex:2;min-width:0;height:44px;border:0;border-radius:8px;padding:0 10px;font:500 16px Rubik,sans-serif;background:var(--paper);color:var(--ink)}
 #dv{position:fixed;left:50%;top:92px;transform:translateX(-50%);max-width:min(560px,calc(100% - 24px));background:#2b1230f2;border-radius:10px;padding:10px 16px;z-index:29;pointer-events:none;font-size:17px;overflow-wrap:anywhere}#dv b{margin-right:8px}
+#adm .cw{font-weight:400;opacity:.7}#adm .cb{margin-bottom:8px}#adm .cb code{display:block;word-break:break-all;background:var(--paper);color:var(--ink);border-radius:8px;padding:8px;font-size:12px;line-height:1.5;margin-bottom:6px;user-select:text;-webkit-user-select:text}#adm .cb button{width:100%}
 </style>
 <div id="adm" hidden></div><div id="dv" role="status" hidden></div>
 <div id="pf" hidden><div id="px"></div></div>
@@ -698,6 +699,9 @@ W + Пробел|W + Space
 30 мин|30 min
 1 ч|1 h
 1 день|1 day
+Показать код|Show code
+Скрыть код|Hide code
+ · вы| · you
 Баны и таймауты|Bans and timeouts
 навсегда|permanent
 Снять|Lift
@@ -1122,6 +1126,7 @@ function admHear(p){const n=net,l=p.presence.ad;if(!n.as.has(p.peer)){n.as.set(p
  for(const x of l){if(!Array.isArray(x)||!(Num(x[0],0,1e9)>n.as.get(p.peer)))continue;const[q,c,a,g]=x;n.as.set(p.peer,q);const R=roleOf(nick(p.presence.nm));if(!may(R,c)||!admOk(c,a))continue;check(['adm',n.code,p.peer,q,c,JSON.stringify(a)].join('|'),g,R).then(ok=>{if(!ok||net!==n)return;if(c==='kick'&&a===n.me)return quit('Вас удалили из комнаты.');toast(admText(c,a),`[${R.tag}] ${R.id}`,c==='say');if(n.host)admApply(c,a)})}}
 function toast(t,who,raw){const w=$('dv');w.replaceChildren(...(who?[el('b',{className:'nm'},...nameEls(who))]:[]),el('span',{className:raw?'nm':'',textContent:t}));w.hidden=false;clearTimeout(toT);toT=setTimeout(()=>w.hidden=true,raw?7000:3200)}
 /* панель */
+function admSwitch(id){if(!isDev())return;const p=PF.list.find(x=>x.id===id);if(!p||id===PF.cur)return;admReveal='';if(net)quit();else if(playing())toMenu();$('net').hidden=true;admHide();pfOpen(id);pfShow()}
 function admShow(){if(!panel())return;$('adm').hidden=false;admUI()}
 const admHide=()=>{$('adm').hidden=true};
 function admUI(){const w=$('adm');if(w.hidden)return;const B=(t,f,p)=>{const b=el('button',{textContent:t,onclick:e=>{e.currentTarget.blur();f()}});if(p!==undefined)pressed(b,p);return b},R=(...k)=>el('div',{className:'r'},...k),old=w.querySelector('input'),i=old||el('input',{maxLength:80,autocomplete:'off',ariaLabel:'Объявление',placeholder:tr('Текст объявления'),onkeydown:e=>{if(e.key==='Enter')tell()}}),tell=()=>{const t=i.value.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f]/g,'').trim();if(t){i.value='';admDo('say',t)}},foc=document.activeElement===i,live=LIVE()&&!paused;
@@ -1132,7 +1137,7 @@ function admUI(){const w=$('adm');if(w.hidden)return;const B=(t,f,p)=>{const b=e
    el('small',{textContent:'Гравитация'}),R(B('Луна',()=>admDo('grav',.35),G<G0*.6),B('Обычная',()=>admDo('grav',1),abs(G-G0)<.1),B('Тяжёлая',()=>admDo('grav',1.7),G>G0*1.2)),
    el('small',{textContent:'Поле'}),R(...(isDev()?[B('Мяч в центр',()=>admDo('ball',0))]:[]),B('Бесконечное турбо',()=>admDo('inf',adm.inf?0:1),!!adm.inf)),...(training||!isDev()?[]:[R(B('Остановить ботов',()=>admDo('fz',adm.fz?0:1),!!adm.fz),B('Завершить матч',()=>admDo('end',0)))])]:[el('p',{textContent:isDev()?'Счёт, время, гравитация и остальное появятся здесь во время матча.':'Гравитация и бесконечное турбо появятся здесь во время матча.'})]),
   el('small',{textContent:'Объявление'}),R(i,B('Сказать',tell)),
-  ...(bl.length&&isDev()?[el('small',{textContent:'Баны и таймауты'}),...bl.map(q=>R(el('b',{},el('span',{className:'nm',textContent:q[1]}),' · ',el('span',{textContent:q[2]===0?'навсегда':'ещё '+banLeft(q)})),B('Снять',()=>banDo(q[0],q[1],-1))))]:[]));if(foc)i.focus()}
+  ...(isDev()?[el('small',{textContent:'Аккаунты на этом устройстве'}),...PF.list.flatMap(q=>{const cur=q.id===PF.cur,rows=[el('div',{className:'pn'},el('b',{className:'nm'},...nameEls(roleOf(q.n)&&q.n===(pfNow()||{}).n?myName():q.n)),cur?el('span',{className:'cw',textContent:' · вы'}):null),R(...(cur?[]:[B('Войти',()=>admSwitch(q.id))]),B(admReveal===q.id?'Скрыть код':'Показать код',()=>{admReveal=admReveal===q.id?'':q.id;admUI()}))];if(admReveal===q.id)rows.push(el('div',{className:'cb'},el('code',{textContent:pfCodeOf(q)}),(()=>{const cp=el('button',{textContent:tr('Скопировать'),onclick:()=>copyText(cp,pfCodeOf(q))});return cp})()));return rows})]:[]),...(bl.length&&isDev()?[el('small',{textContent:'Баны и таймауты'}),...bl.map(q=>R(el('b',{},el('span',{className:'nm',textContent:q[1]}),' · ',el('span',{textContent:q[2]===0?'навсегда':'ещё '+banLeft(q)})),B('Снять',()=>banDo(q[0],q[1],-1))))]:[]));if(foc)i.focus()}
 setInterval(()=>{if(!$('adm').hidden&&!$('adm').matches(':hover'))admUI()},700);
 $('ab').onclick=e=>{e.currentTarget.blur();$('adm').hidden?admShow():admHide()};
 // подтверждение имени ключом
@@ -1140,7 +1145,7 @@ function keyBox(name,n){const q=roleOf(n),i=el('input',{type:'password',autocomp
 /* ---------- баны и таймауты ----------
    У каждого браузера свой ключ, по нему игрока узнают даже под другим именем. Запись о бане подписана ключом разработчика,
    поэтому её нельзя подделать: игры хранят такие записи и пересказывают друг другу. Срок: 0 — навсегда, -1 — снят. */
-let dvP=null,bans=new Map(),admT='',admC='';const iC=new Map(),PUBL={name:'ECDSA',namedCurve:'P-256'};
+let dvP=null,bans=new Map(),admT='',admC='',admReveal='';const iC=new Map(),PUBL={name:'ECDSA',namedCurve:'P-256'};
 try{for(const r of JSON.parse(localStorage['turbobol-bans']||'[]'))if(banShape(r))bans.set(r[0],r)}catch(e){}
 function banShape(r){return Array.isArray(r)&&r.length===5&&/^[\w-]{22}$/.test(r[0])&&typeof r[1]==='string'&&r[1].length<=16&&Number.isInteger(r[2])&&r[2]>=-1&&Number.isInteger(r[3])&&typeof r[4]==='string'&&r[4].length<100}
 const banSave=()=>{const now=Date.now();for(const[k,r]of bans)if(r[2]>0&&r[2]<now-6048e5)bans.delete(k);while(bans.size>200)bans.delete(bans.keys().next().value);try{localStorage['turbobol-bans']=JSON.stringify([...bans.values()])}catch(e){}},banLive=r=>!!r&&(r[2]===0||r[2]>Date.now()),banned=id=>{const r=id&&bans.get(id);return banLive(r)?r:null};
@@ -1183,7 +1188,7 @@ function pfNew(name,x={}){name=pfClean(name);if(!name)return pfErr='Впишит
  const own=!PF.cur&&!x.s,id='p'+Date.now().toString(36)+(rnd()*1e6|0).toString(36),p={id,n:name,r:pfRec(x.r),...(pwOk(x.w)?{w:x.w}:{}),...(x.gid?{gid:x.gid,p:x.p}:{}),...(own?pfTake():{s:pfGear(x.s),c:x.c||null})};if(x.lock){PF.list.push(p);pfErr='';pfIn=name;pfTab=0;pfNote='Аккаунт перенесён. Введите его пароль.';pfSave();return pfUI()}if(own)PF.guest=null;else pfStash();PF.list.push(p);PF.cur=id;pfPut(p,name);pfErr='';pfIn='';pfSave();accUI();pfUI()}
 function pfDel(){const id=PF.cur;PF.list=PF.list.filter(p=>p.id!==id);PF.cur='';pfPut(PF.guest,'');PF.guest=null;pfErr=pfNote='';pfSave();accUI();pfUI()}
 function pfOver(){const p=pfNow();if(!p||!me||tut)return;const t=me.team;p.r=pfRec(p.r);p.r.m++;if(score[t]>score[1-t])p.r.w++;p.r.g+=me.goals;p.r.s+=me.saves;pfSave()}
-const pfCode=()=>{pfStash();const p=pfNow(),b=new TextEncoder().encode(JSON.stringify({n:p.n,w:p.w,r:p.r,s:p.s,c:p.c}));let t='';for(const x of b)t+=String.fromCharCode(x);return'TB1.'+btoa(t)};
+const pfCodeOf=p=>{if(p===pfNow())pfStash();const b=new TextEncoder().encode(JSON.stringify({n:p.n,w:p.w,r:p.r,s:p.s,c:p.c}));let t='';for(const x of b)t+=String.fromCharCode(x);return'TB1.'+btoa(t)},pfCode=()=>pfCodeOf(pfNow());
 function pfImport(t){let d=null;t=String(t).replace(/\s+/g,'');try{if(/^TB1\./.test(t)&&t.length<3e6)d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.slice(4)),c=>c.charCodeAt(0))))}catch(e){}const n=d&&pfClean(d.n);if(!n)return pfErr='Код не подошёл. Скопируйте его целиком.',pfUI();
  if(pfFind(n))return pfErr='Аккаунт с этим именем здесь уже есть.',pfUI();if(isRes(n)&&!hasKey(n)){if(!roleOf(n))return pfErr='Это имя занято, выберите другое.',pfUI();pfPend={r:d.r,s:d.s||{},c:d.c,w:d.w,lock:pwOk(d.w)};pfAsk=n;pfErr='';return pfUI()}pfNew(n,{r:d.r,s:d.s||{},c:d.c,w:d.w,lock:pwOk(d.w)})}
 const pfFace=(p,z)=>{const e=el('i',{className:'pfa',textContent:(p.n[0]||'?').toUpperCase()});e.style.background=PFC[hash(p.id)%PFC.length];if(z)e.classList.add('z');return e},recOf=p=>{const r=pfRec(p.r);return`Матчей: ${r.m} · Побед: ${r.w} · Голов: ${r.g} · Сейвов: ${r.s}`};
