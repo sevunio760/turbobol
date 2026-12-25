@@ -715,6 +715,10 @@ W + Пробел|W + Space
 Этот аккаунт в сети|This account is online
 Войдите под этим именем и паролем на любом устройстве — гараж, турниры и счёт подхватятся.|Log in with this name and password on any device — garage, tournaments and record will follow.
 Убрать с этого устройства|Remove from this device
+Быстрая игра|Quick play
+Ищем соперника…|Finding an opponent…
+Подбираем того, кто тоже сейчас ищет игру. Обычно пара находится за несколько секунд.|Pairing you with someone else looking to play. Usually takes a few seconds.
+Отмена|Cancel
 ВПЕРЁД!|GO GO GO!
 ГОЛ!|GOAL!
 ДО ПЕРВОГО ГОЛА|NEXT GOAL WINS`.split('\n').map(l=>l.split('|')));
@@ -1307,7 +1311,7 @@ async function enter(code,create,by){if(!lobby||netBusy)return;if(create&&banned
  const n=net;net.me=(ch.peers().find(p=>p.sameTab)||{}).peer||null;
  devHello(n);idHello(n);say(ch,{...mine(),...(create?{h:1}:{})});
  ch.onPeers(()=>{if(net===n)heard()},()=>{if(net===n)quit('Комната закрылась.')});if(net===n)heard()}
-function quit(msg){const n=net,was=!!NT;net=null;NT=null;netMenu=false;netErr=msg||'';if(lobby)say(lobby,{r:null});if(n)try{const p=n.ch.leave();p&&p.catch&&p.catch(()=>{})}catch(e){}if(garage)closeGarage();if(was)toMenu();$('nst').hidden=true;showNet()}
+function quit(msg){if(mm){mm.on=false;mm=null}const n=net,was=!!NT;net=null;NT=null;netMenu=false;netErr=msg||'';if(lobby)say(lobby,{r:null});if(n)try{const p=n.ch.leave();p&&p.catch&&p.catch(()=>{})}catch(e){}if(garage)closeGarage();if(was)toMenu();$('nst').hidden=true;showNet()}
 const wish=t=>{net.w=t;say(net.ch,{w:t});if(net.host)assign();netUI()};
 /* кто хост: у кого старше номер; если хост ушёл, комнату берёт следующий по порядку входа */
 function heard(){const n=net;if(!n)return;for(const p of here())if(!p.sameTab)banHear(p.presence.bn);if(net!==n)return;const ps=here().filter(p=>!banOut(p.peer)||p.peer===n.hp&&!n.host),meP=ps.find(p=>p.sameTab);if(meP)n.me=meP.peer;if(!n.me)return;
@@ -1398,17 +1402,24 @@ const voteSkip=()=>{const n=NT;if(st==='replay')n.vote=n.host?n.gid:n.goal?n.goa
 
 /* экран */
 let nuk='';
+let mm=null;
+function quickPlay(){if(!lobby||netBusy||net)return;if(banned(myId)&&!isDev()){netErr=banMsg(banned(myId));return netUI()}if(!(set.nick||'').trim()&&!pfNow()){netErr='Впишите имя.';return netUI()}
+ if(!CLOUD){const open=rooms().filter(r=>r.g!==true);return enter(open.length?open[0].c:'g-'+Array.from({length:6},()=>CODE[rnd()*31|0]).join(''),open.length?0:1)}
+ mmStart()}
+async function mmStart(){const id='m'+Date.now().toString(36)+(rnd()*1e6|0).toString(36);mm={id,on:true};netErr='';showNet();let res;try{res=await sbRpc('tb_find',{p_id:id,p_name:nick(set.nick)||mine().nm})}catch(e){res=null}if(!mm||!mm.on)return;if(res&&res.room){mm=null;return enter(res.room,res.host?1:0)}if(!res){mm=null;netErr='Сервер недоступен. Попробуйте ещё раз.';return netUI()}mmPoll()}
+function mmPoll(){if(!mm||!mm.on)return;mm.t=setTimeout(async()=>{if(!mm||!mm.on)return;let res;try{res=await sbRpc('tb_poll',{p_id:mm.id})}catch(e){return mmPoll()}if(!mm||!mm.on)return;if(res&&res.gone)return mmStart();if(res&&res.room){mm=null;return enter(res.room,0)}mmPoll()},1600)}
+function mmCancel(){if(!mm)return;const id=mm.id;mm.on=false;clearTimeout(mm.t);mm=null;if(CLOUD)sbRpc('tb_leave',{p_id:id}).catch(()=>{});nuk='';netUI()}
 function showNet(){$('menu').hidden=true;$('net').hidden=false;nuk='';netUI()}
 function hideNet(){$('net').hidden=true;$('menu').hidden=false;$('go').focus({preventScroll:true})}
 function toRoom(){NT=null;netMenu=false;toMenu();$('nst').hidden=true;showNet();if(net&&!net.host&&net.hp){const q=pres(net.hp);if(q)follow(q)}}
 function netUI(){const rs=rooms();const lab=rs.length?'Игра по сети · открытых комнат: '+rs.length:'Игра по сети';if($('mp').k!==lab){$('mp').k=lab;$('mp').textContent=lab}
- if($('net').hidden)return;const con=lobby&&lobby.connected(),key=JSON.stringify(net?[1,net.host,net.hp,net.o.map(k=>peerName(k)),net.o,net.sl,net.cfg,net.w,net.me]:[0,!!lobby,lobbyOff,con,rs,netErr,netBusy,codeOf(codeIn).length>5])+lang;if(key===nuk)return;
+ if($('net').hidden)return;if(mm&&mm.on&&!net){if(nuk!=='mm'){nuk='mm';$('nx').replaceChildren(el('h1',{className:'d',textContent:'Ищем соперника…'}),el('p',{textContent:'Подбираем того, кто тоже сейчас ищет игру. Обычно пара находится за несколько секунд.'}),el('button',{className:'alt',textContent:'Отмена',onclick:mmCancel}))}return}const con=lobby&&lobby.connected(),key=JSON.stringify(net?[1,net.host,net.hp,net.o.map(k=>peerName(k)),net.o,net.sl,net.cfg,net.w,net.me]:[0,!!lobby,lobbyOff,con,rs,netErr,netBusy,codeOf(codeIn).length>5])+lang;if(key===nuk)return;
  const fk=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.f:null;nuk=key;const w=$('nx');
  const B=(t,c,f,o={})=>{const b=el('button',{textContent:t,className:c,onclick:f});b.dataset.f=o.f||t;if(o.off)b.disabled=true;if('p'in o)pressed(b,o.p);return b};
  if(!net){const ocd=w.querySelector('.jc input'),ci=ocd||el('input',{maxLength:12,autocomplete:'off',spellcheck:false,ariaLabel:'Код комнаты',placeholder:tr('Код от друга'),oninput:e=>{codeIn=e.target.value=codeOf(e.target.value).toUpperCase();netUI()},onkeydown:e=>{if(e.key==='Enter')joinCode()}}),old=w.querySelector('label input'),inp=old||el('input',{maxLength:16,autocomplete:'off',spellcheck:false,oninput:e=>{set.nick=e.target.value;saveSet()}});if(!old||pfNow())inp.value=ownNick();inp.disabled=!!pfNow();inp.dataset.f='nick';ci.dataset.f='code';ci.placeholder=tr('Код от друга');if(!ocd)ci.value=codeIn;
   const lst=rs.length?rs.map(r=>{const N=Num(r.n,1,99,1)|0;return el('div',{className:'nr'},el('div',{},el('b',{className:'nm'},...nameEls(roomName(r))),el('small',{textContent:(r.g===true?'Идёт матч':'Собираются')+' · Игроков: '+N})),B('Войти','',()=>enter(r.c),{f:r.c,off:netBusy}))}):[el('p',{textContent:'Пока пусто. Создайте комнату, и её увидят все, у кого сейчас открыта эта страница.'})];
   w.replaceChildren(el('h1',{className:'d',textContent:'Игра по сети'}),...(netErr?[el('p',{textContent:netErr})]:invite?[el('p',{textContent:'Вас позвали в комнату. Впишите имя и нажмите «Войти» рядом с кодом.'})]:[]),el('label',{},'Ваше имя в игре',inp),
-   ...(lobby?[B(netBusy?'Соединяемся…':'Создать комнату','big',()=>enter('g-'+Array.from({length:6},()=>CODE[rnd()*31|0]).join(''),1),{f:'mk',off:netBusy||!con}),el('h2',{textContent:'Войти по коду'}),el('div',{className:'jc'},ci,B('Войти','',joinCode,{f:'jc',off:netBusy||!con||codeOf(codeIn).length<6})),...(WEB?[]:[el('h2',{textContent:'Открытые комнаты'}),...lst])]:[el('p',{textContent:lobbyOff?'Здесь сеть недоступна. Нужно открыть игру на claude.ai, войти в аккаунт и быть в числе тех, кого владелец пригласил по имени: по публичной ссылке игроки не соединяются.':'Соединяемся…'})]),
+   ...(lobby?[B('Быстрая игра','big',quickPlay,{f:'qp',off:netBusy||!con}),B(netBusy?'Соединяемся…':'Создать комнату','',()=>enter('g-'+Array.from({length:6},()=>CODE[rnd()*31|0]).join(''),1),{f:'mk',off:netBusy||!con}),el('h2',{textContent:'Войти по коду'}),el('div',{className:'jc'},ci,B('Войти','',joinCode,{f:'jc',off:netBusy||!con||codeOf(codeIn).length<6})),...(WEB?[]:[el('h2',{textContent:'Открытые комнаты'}),...lst])]:[el('p',{textContent:lobbyOff?'Здесь сеть недоступна. Нужно открыть игру на claude.ai, войти в аккаунт и быть в числе тех, кого владелец пригласил по имени: по публичной ссылке игроки не соединяются.':'Соединяемся…'})]),
    el('div',{className:'bar'},B('Назад','alt',hideNet)))}
  else{const n=net,N=n.cfg.n,who=k=>peerName(k),mt=n.sl.indexOf(n.me),sl=n.sl.length===2*N?n.sl:[],set1=o=>{Object.assign(n.cfg,o);assign();netUI()},seg=(k,l)=>el('div',{className:'seg'},...l.map(([v,t])=>B(t,'',()=>set1({[k]:v}),{p:n.cfg[k]===v,f:k+v})));
   const col=t=>el('div',{},el('h2',{className:'t'+t,textContent:NAME[t]}),el('ul',{},...Array.from({length:N},(_,i)=>{const k=sl[t*N+i];return el('li',{className:(k?'nm':'bot')+(k===n.me&&k?' my':'')},...(k?nameEls(who(k)):['Бот']))})),B('Играть здесь','',()=>wish(t),{f:'t'+t,p:mt>=0&&sl.length&&(mt/N|0)===t}));
@@ -2143,7 +2154,7 @@ function advance(dt,skip){if(garage)return drawGarage(dt);if(NT)hs=0;if(hs>0&&!p
 function frame(t){requestAnimationFrame(frame);const raw=(t-lt)/1000;lt=t;if(cupOpen){if(ac&&crowdG)crowdG.gain.value=0;return}advance(clamp(raw,0,.05)*(spec&&!NT&&!paused&&st!=='replay'?spd:1));
  if(raw<.3&&!document.hidden){fr++;if(raw>.026)slow++;if(fr>150){if(slow>90&&ultra){set.gfx='1';gfx();segs()}else if(slow>90&&postOn()&&bladesOff){postOff=true}else if(slow>90&&blades.visible){bladesOff=true;blades.visible=false}else if(slow>90&&pr>.6){pr=max(.6,pr*.75);if(pr<1)R.shadowMap.enabled&&(sun.shadow.mapSize.set(1024,1024),sun.shadow.map&&(sun.shadow.map.dispose(),sun.shadow.map=null));size()}fr=slow=0}}}
 accUI();(async()=>{for(const q of ROLES){let t='';try{t=localStorage[q.ls]||''}catch(e){}if(t)await devKey(t,1)}})();
-window.turbobol={get G(){return G},get adm(){return adm},startTut,get tut(){return tut},touchBy:c=>{toucher=c;lastT[c.team]=c},trick:()=>trick,get net(){return net},get NT(){return NT},setStadium,THEMES,CM,setGfx:v=>{set.gfx=v;gfx()},get post(){return[postOff,bladesOff,pr]},playFin:(k,x,z,t)=>playFin(k,V(x,3,z),Math.sign(z),t),get info(){return R.info.render},get fly(){return fly},setCam,finishNow,get cups(){return cups},simScore,games,champion,table,get spec(){return spec},get pred(){return pred},advance,start,get s(){return{st,score,clock,me,cars,ball,ot,demolish,rep,rec,fin}},set clock(v){clock=v},K};
+window.turbobol={get mm(){return mm},get CLOUD(){return CLOUD},get G(){return G},get adm(){return adm},startTut,get tut(){return tut},touchBy:c=>{toucher=c;lastT[c.team]=c},trick:()=>trick,get net(){return net},get NT(){return NT},setStadium,THEMES,CM,setGfx:v=>{set.gfx=v;gfx()},get post(){return[postOff,bladesOff,pr]},playFin:(k,x,z,t)=>playFin(k,V(x,3,z),Math.sign(z),t),get info(){return R.info.render},get fly(){return fly},setCam,finishNow,get cups(){return cups},simScore,games,champion,table,get spec(){return spec},get pred(){return pred},advance,start,get s(){return{st,score,clock,me,cars,ball,ot,demolish,rep,rec,fin}},set clock(v){clock=v},K};
 if(lang==='en'){document.documentElement.lang='en';trAll(document.body)}gfx();$('sd').classList.toggle('off',mute);$('sd').setAttribute('aria-label',mute?'Включить звук':'Выключить звук');start(true);setTimeout(()=>{try{if(st==='menu'&&!garage&&!cupOpen&&!/still/.test(location.hash))renderAll(true)}catch(e){}},2500);if(document.fonts&&document.fonts.load)document.fonts.load('400 40px "Russo One"','ТУРБОБОЛ').then(()=>LEDS.forEach(t=>t.redraw&&(t.redraw(),t.needsUpdate=true))).catch(()=>{});if(!/still/.test(location.hash))requestAnimationFrame(frame);
 }
 </script>
