@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
 <title>Турбобол</title>
+<meta name="google-client-id" content="">
 <meta name="claude:search" content="Браузерная 3D-игра: футбол на реактивных машинах, в духе Rocket League. Игрок ездит по стенам, прыгает, делает сальто, летает на турбо и забивает огромный мяч ботам в матчах 1 на 1, 2 на 2 и 3 на 3 смотрит матчи ботов в режиме наблюдателя с двумя голосовыми комментаторами, проводит свои лиги и турниры на выбывание с любыми командами или тренируется один. В гараже десять машин с разными характеристиками, 47 красок и узоров, цвета деталей, колёса и шестнадцать следов турбо и эффекты сноса соперников. После гола — повтор с нескольких камер и взрыв-завершитель на выбор, в том числе такие, что засасывают арену в чёрную дыру или делают её неоновой. Десять стадионов: закатная арена, ночной город, снег, каньон, луна, подводный купол, вулкан, пляж, сакура, парящие острова, коралловая и бирюзовая команды. Interface and commentary in Russian and English. Car soccer game, keyboard, gamepad and touch.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@400;500;700&display=swap">
@@ -53,7 +54,18 @@ body.sv #tb,body.sv #tj,body.sv #td,body.sv #tc{display:none}body.sv #stick{bott
 @media(max-width:520px){#sp button{padding:0 9px;font-size:14px}}
 </style>
 <div id="cm" hidden><b></b><span></span></div>
+<style>
+#tu{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:min(470px,calc(100% - 150px));background:#2b1230ee;border-radius:12px;padding:12px 16px 14px;pointer-events:auto;text-align:left}
+#tu small{font-size:14px}#tu h2{font:400 24px/1.15 "Russo One",Rubik,sans-serif;margin:2px 0 6px;color:var(--sun)}#tu p{margin:0;font-size:16px;line-height:1.4}
+#tk{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}#tk kbd{font:700 15px Rubik,sans-serif;background:var(--paper);color:var(--ink);border-radius:6px;padding:4px 10px;box-shadow:0 3px 0 #0005}
+#tpb{height:8px;border-radius:4px;background:#ffffff2b;margin:12px 0 10px;overflow:hidden}#tpb i{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:0 0;background:var(--b)}
+#tu div.b{display:flex;gap:8px}#tu button{flex:1;min-height:44px;border-radius:8px;background:#ffffff1f;font-size:15px;padding:0 8px}#tu button:hover{background:#ffffff38}
+body.tut.tc #tu{left:10px;right:122px;transform:none;width:auto;top:10px;padding:8px 12px 10px}body.tut.tc #tu h2{font-size:19px}body.tut.tc #tu p{font-size:15px}body.tut #msg{top:52%}body.tut #sub{top:calc(52% + 70px)}body.tut.tc #gauge{display:none!important}
+#hw{margin-top:8px;width:100%;min-height:50px;border-radius:10px;background:#ffffff1f;font:400 18px "Russo One",Rubik,sans-serif}#hw:hover{background:#ffffff38}
+#acc{margin:0 0 14px}.ac{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;border-radius:10px;background:#ffffff1f;padding:7px 14px 7px 10px;text-align:left}.ac:hover{background:#ffffff38}.ac b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:4px}.ac span{font-size:14px}
+</style>
 <div id="hud" hidden>
+ <div id="tu" hidden></div>
  <div id="score" class="d"><span id="na" class="tnm"></span><span id="sa">0</span><span id="clock">3:00</span><span id="sb">0</span><span id="nb" class="tnm"></span></div>
  <div id="tn"><span id="pa"><b></b><small></small></span><span id="pb"><b></b><small></small></span></div><div id="tags"></div>
  <button id="pz" aria-label="Пауза">❚❚</button><button id="sd" aria-label="Выключить звук"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path class="w" d="M15.500 9a4.200 4.200 0 0 1 0 6M18.300 6.500a8 8 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
@@ -92,7 +104,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:20px 0 0;font
 </style>
 <div id="menu"><div id="box">
  <h1 id="ttl">Турбобол</h1><p id="lead">Футбол на реактивных машинах. Разгоняйтесь, взлетайте со стен и вколачивайте мяч в бирюзовые ворота.</p>
- <table id="res" hidden></table>
+ <div id="acc"></div><table id="res" hidden></table>
  <div class="seg" id="lng" data-k="lang"><button data-v="ru" lang="ru" aria-label="Русский">RU</button><button data-v="en" lang="en" aria-label="English">EN</button></div>
  <div id="opts">
  <div class="seg" data-k="mode"><button data-v="match">Матч</button><button data-v="watch">Наблюдатель</button><button data-v="free">Тренировка</button></div>
@@ -100,7 +112,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:20px 0 0;font
  <div id="mo"><div class="seg" data-k="n"><button data-v="1">1 на 1</button><button data-v="2">2 на 2</button><button data-v="3">3 на 3</button></div>
  <div class="seg" data-k="lvl"><button data-v="0">Новичок</button><button data-v="1">Профи</button><button data-v="2">Чемпион</button></div></div>
  </div>
- <button id="go">Играть</button><button id="mp">Игра по сети</button><button id="cb">Песочница турниров</button><button id="gb">Гараж</button>
+ <button id="go">Играть</button><button id="hw">Как играть</button><button id="mp">Игра по сети</button><button id="cb">Песочница турниров</button><button id="gb">Гараж</button>
  <div class="seg" data-k="snd" style="margin-top:16px"><button data-v="1">Со звуком</button><button data-v="0">Без звука</button></div>
  <div id="fo"><div class="fl2">Графика</div><div class="seg" data-k="gfx"><button data-v="0">Быстро</button><button data-v="1">Красиво</button><button data-v="2">Ультра</button></div><div id="fl">Завершитель: взрыв после вашего гола</div>
  <div class="seg fin" data-k="fin"><button data-v="0">Салют</button><button data-v="1">Чёрная дыра</button><button data-v="2">Гроза</button><button data-v="3">Лёд</button><button data-v="4">Торнадо</button><button data-v="5">Метеор</button><button data-v="6">Сингулярность</button><button data-v="7">Неон</button><button data-v="8">Диско</button><button data-v="9">Пустота</button><button data-v="10">Потоп</button><button data-v="r">Случайный</button></div></div>
@@ -152,22 +164,25 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:20px 0 0;font
 </style>
 <style>
 #mp{margin-top:8px;width:100%;min-height:50px;border-radius:10px;background:var(--paper);color:var(--ink);font:400 18px "Russo One",Rubik,sans-serif}#mp:hover{background:#fff}
-#net{position:fixed;inset:0;display:flex;overflow:auto;touch-action:pan-y;background:linear-gradient(90deg,#2b1230f7 0,#2b1230e8 min(640px,80%),#2b123000 min(1000px,150%))}
-#nx{margin:auto 0;padding:28px clamp(18px,5vw,64px);width:min(680px,100%)}
-#nx h1{font-size:clamp(32px,6vw,46px);overflow-wrap:anywhere}#nx p{margin:8px 0 14px;font-size:16px;max-width:52ch}
-#nx label{display:block;font-size:14px;font-weight:500}#nx input{display:block;width:100%;height:50px;margin:4px 0 12px;border:0;border-radius:8px;padding:0 14px;font:500 18px Rubik,sans-serif;background:var(--paper);color:var(--ink)}#nx input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-#nx .big{background:var(--a);color:var(--ink);font:400 20px "Russo One",Rubik,sans-serif;width:100%;min-height:56px;border-radius:10px}#nx .big:hover{background:#ff7a5b}#nx .big:disabled{opacity:.45;cursor:default}
-#nx .cd{display:flex;align-items:center;gap:12px;background:#ffffff1a;border-radius:10px;padding:8px 8px 8px 14px;margin:0 0 10px}#nx .cd div{flex:1;min-width:0}#nx .cd small{display:block;font-size:14px}#nx .cd b{font:400 30px/1.15 "Russo One",Rubik,sans-serif;letter-spacing:.12em;color:var(--sun);user-select:text;-webkit-user-select:text;cursor:text}#nx .hp{font-size:14px;margin:0 0 12px}#nx .cd{flex-wrap:wrap}#nx .cd button,#nx .jc button{background:var(--b);color:var(--ink);border-radius:8px;min-height:50px;padding:0 18px;font-weight:700}#nx .jc{display:flex;gap:8px}#nx .jc input{flex:1;min-width:0;margin:0;text-transform:uppercase;letter-spacing:.12em}#nx .jc input::placeholder{letter-spacing:0;text-transform:none;color:#2b1230a8}#nx .jc button:disabled{opacity:.45;cursor:default}
-#nx .alt{background:#ffffff1f;border-radius:10px;min-height:48px;padding:0 16px;flex:1}#nx .alt:hover{background:#ffffff38}
-#nx .bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-#nx h2{font:400 18px "Russo One",Rubik,sans-serif;margin:20px 0 6px}
+#net,#pf{position:fixed;inset:0;display:flex;overflow:auto;touch-action:pan-y;background:linear-gradient(90deg,#2b1230f7 0,#2b1230e8 min(640px,80%),#2b123000 min(1000px,150%))}
+:is(#nx,#px){margin:auto 0;padding:28px clamp(18px,5vw,64px);width:min(680px,100%)}
+:is(#nx,#px) h1{font-size:clamp(32px,6vw,46px);overflow-wrap:anywhere}:is(#nx,#px) p{margin:8px 0 14px;font-size:16px;max-width:52ch}
+:is(#nx,#px) label{display:block;font-size:14px;font-weight:500}:is(#nx,#px) input{display:block;width:100%;height:50px;margin:4px 0 12px;border:0;border-radius:8px;padding:0 14px;font:500 18px Rubik,sans-serif;background:var(--paper);color:var(--ink)}:is(#nx,#px) input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+:is(#nx,#px) .big{background:var(--a);color:var(--ink);font:400 20px "Russo One",Rubik,sans-serif;width:100%;min-height:56px;border-radius:10px}:is(#nx,#px) .big:hover{background:#ff7a5b}:is(#nx,#px) .big:disabled{opacity:.45;cursor:default}
+:is(#nx,#px) .cd{display:flex;align-items:center;gap:12px;background:#ffffff1a;border-radius:10px;padding:8px 8px 8px 14px;margin:0 0 10px}:is(#nx,#px) .cd div{flex:1;min-width:0}:is(#nx,#px) .cd small{display:block;font-size:14px}:is(#nx,#px) .cd b{font:400 30px/1.15 "Russo One",Rubik,sans-serif;letter-spacing:.12em;color:var(--sun);user-select:text;-webkit-user-select:text;cursor:text}:is(#nx,#px) .hp{font-size:14px;margin:0 0 12px}:is(#nx,#px) .cd{flex-wrap:wrap}:is(#nx,#px) .cd button,:is(#nx,#px) .jc button{background:var(--b);color:var(--ink);border-radius:8px;min-height:50px;padding:0 18px;font-weight:700}:is(#nx,#px) .jc{display:flex;gap:8px}:is(#nx,#px) .jc input{flex:1;min-width:0;margin:0;text-transform:uppercase;letter-spacing:.12em}:is(#nx,#px) .jc input::placeholder{letter-spacing:0;text-transform:none;color:#2b1230a8}:is(#nx,#px) .jc button:disabled{opacity:.45;cursor:default}
+:is(#nx,#px) .alt{background:#ffffff1f;border-radius:10px;min-height:48px;padding:0 16px;flex:1}:is(#nx,#px) .alt:hover{background:#ffffff38}
+:is(#nx,#px) .bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+:is(#nx,#px) h2{font:400 18px "Russo One",Rubik,sans-serif;margin:20px 0 6px}
 .nr{display:flex;align-items:center;gap:12px;background:#ffffff1a;border-radius:10px;padding:8px 8px 8px 14px;margin-bottom:6px}.nr div{flex:1;min-width:0}.nr b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nr small{font-size:14px}.nr button{background:var(--b);color:var(--ink);border-radius:8px;min-height:46px;padding:0 18px;font-weight:700}
-.nt2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 10px}.nt2>div{background:#ffffff14;border-radius:10px;padding:10px}#nx .nt2 h2{margin:0 0 6px}.nt2 .t0{color:#ff8d72}.nt2 .t1{color:#4fdcd5}
+.nt2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 10px}.nt2>div{background:#ffffff14;border-radius:10px;padding:10px}:is(#nx,#px) .nt2 h2{margin:0 0 6px}.nt2 .t0{color:#ff8d72}.nt2 .t1{color:#4fdcd5}
 .nt2 ul{list-style:none;margin:0 0 8px;padding:0}.nt2 li{min-height:32px;line-height:32px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-top:1px solid #ffffff1f}.nt2 li.bot{opacity:.7}.nt2 li.my{font-weight:700;color:var(--sun)}
 .nt2 button{width:100%;min-height:46px;background:#ffffff1f;border-radius:8px}.nt2 button:hover{background:#ffffff38}.nt2 button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
 #nst{position:absolute;right:14px;bottom:156px;background:#2b1230cc;border-radius:7px;padding:2px 10px;font-size:14px}body.sv #nst{bottom:76px}body.tc #nst{bottom:auto;right:14px;top:122px}
+:is(#nx,#px) .pj input{text-transform:none;letter-spacing:0}
+.pfa{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:400 18px "Russo One",Rubik,sans-serif;color:var(--ink)}.pfa.z{width:72px;height:72px;font-size:36px}
+.pfh{display:flex;align-items:center;gap:16px;margin-bottom:14px}#px .pfh p{margin:4px 0 0}.pfh div{min-width:0}#px .bt{flex:1;min-height:48px;border-radius:10px;background:#ffffff1f;color:inherit;padding:0 16px}#gg{margin-top:12px}#gg:empty{display:none}
 </style>
-<div id="net" hidden><div id="nx"></div></div>
+<div id="net" hidden><div id="nx"></div></div><div id="pf" hidden><div id="px"></div></div>
 <div id="cup" hidden><div id="ctop"><div class="w" id="chead"></div></div><div class="w"><div class="seg" id="ctab"></div><div id="cbody"></div></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
@@ -543,10 +558,63 @@ R — мяч к себе|R: call the ball
 Отправьте другу этот файл и код: он откроет файл и войдёт по коду.|Send your friend this file and the code: they open the file and join with the code.
 Нажмите «Ссылка» и отправьте другу. Она сработает у тех, кому владелец открыл игру по имени.|Press “Link” and send it to a friend. It works for people the owner has invited by name.
 Комната есть, но соединиться напрямую не вышло. Так бывает в мобильных и рабочих сетях: попробуйте другую сеть или Wi-Fi.|The room exists, but a direct connection failed. This happens on mobile and office networks: try another network or Wi-Fi.
+Как играть|How to play
+Газ|Throttle
+Сальто|Flip
+Удар по мячу|Hit the ball
+Гол|Goal
+Левая кнопка мыши|Left mouse button
+Правая кнопка мыши|Right mouse button
+W + Пробел|W + Space
+Мяч заново|Reset ball
+Дальше|Next
+Выйти|Exit
+Отлично!|Nice!
+Готово!|All done!
+Зажмите газ и проедьте вперёд. S или ↓ — тормоз и задний ход.|Hold the throttle and drive forward. S or ↓ brakes and reverses.
+Коснитесь круга слева и держите: машина едет вперёд. Потяните вниз, чтобы сдать назад.|Touch and hold the circle on the left to drive forward. Pull it down to reverse.
+Поворачивайте на ходу влево и вправо.|Turn left and right while moving.
+Ведите круг влево и вправо на ходу.|Move the circle left and right while driving.
+Держите турбо и разгонитесь. В матче оно кончается: собирайте светящиеся площадки на поле.|Hold boost and speed up. In a match it runs out: collect the glowing pads on the field.
+Держите кнопку «Турбо» и разгонитесь. В матче оно кончается: собирайте светящиеся площадки на поле.|Hold the Boost button and speed up. In a match it runs out: collect the glowing pads on the field.
+На скорости поверните и зажмите Q или E: машина развернётся резче.|Turn at speed and hold Q or E: the car swings round faster.
+На скорости поверните и держите «Занос»: машина развернётся резче.|Turn at speed and hold the slide button: the car swings round faster.
+Подпрыгните два раза.|Jump twice.
+Нажмите «Прыжок» два раза подряд с приземлением.|Press Jump twice, landing in between.
+Прыгните и сразу нажмите прыжок ещё раз, держа W. Сальто разгоняет и сильно бьёт по мячу.|Jump, then press jump again right away while holding W. A flip speeds you up and hits the ball hard.
+Прыгните и сразу нажмите «Прыжок» ещё раз, отведя круг в сторону. Сальто разгоняет и сильно бьёт по мячу.|Jump, then press Jump again right away with the circle pushed to one side. A flip speeds you up and hits the ball hard.
+Прыгните, поднимите нос кнопкой S и держите турбо. Продержитесь в воздухе повыше.|Jump, raise the nose with S and hold boost. Stay high in the air for a moment.
+Прыгните, потяните круг вниз, чтобы поднять нос, и держите «Турбо». Продержитесь в воздухе повыше.|Jump, pull the circle down to raise the nose and hold Boost. Stay high in the air for a moment.
+Врежьтесь в мяч. C переключает камеру: на мяч или за машиной.|Crash into the ball. C switches the camera: on the ball or behind the car.
+Врежьтесь в мяч. Кнопка «Камера» переключает вид: на мяч или за машиной.|Crash into the ball. The Camera button switches the view: on the ball or behind the car.
+Разгонитесь и забейте в бирюзовые ворота перед вами.|Speed up and score in the teal goal ahead of you.
+Вы знаете всё, что нужно. Начните матч с ботами уровня «Новичок» или позовите друга в «Игру по сети».|You know all you need. Start a match against Rookie bots or invite a friend with “Play online”.
+Вход через Google сейчас не загрузился. Играть можно и без него.|Google sign-in did not load. You can play without it.
+Войти в профиль|Log in
+Вход|Log in
+свой гараж и счёт|your own garage and record
+Профиль|Profile
+Имя|Name
+Впишите имя, пароль не нужен. У каждого профиля свой гараж, турниры и счёт. Они хранятся в этом браузере.|Enter a name, no password needed. Each profile has its own garage, tournaments and record. They are kept in this browser.
+Профили на этом устройстве|Profiles on this device
+Выбрать|Choose
+Перенести с другого устройства|Move from another device
+Перенести|Move
+Код профиля|Profile code
+Другое устройство|Another device
+Скопируйте код и вставьте его в окне «Вход» на другом устройстве. Перенесутся гараж, турниры и счёт.|Copy the code and paste it in the “Log in” window on the other device. Your garage, tournaments and record will move over.
+Скопировать код профиля|Copy profile code
+Сменить профиль|Switch profile
+Удалить профиль|Delete profile
+Впишите имя.|Enter a name.
+Такой профиль уже есть на этом устройстве, выберите его ниже.|That profile already exists on this device, choose it below.
+Слишком много профилей, удалите лишний.|Too many profiles, delete one first.
+Код не подошёл. Скопируйте его целиком.|The code did not work. Copy the whole code.
+Браузер не даёт сохранять данные: профиль пропадёт, когда закроете страницу.|The browser does not allow saving: the profile will be lost when you close the page.
 ВПЕРЁД!|GO GO GO!
 ГОЛ!|GOAL!
 ДО ПЕРВОГО ГОЛА|NEXT GOAL WINS`.split('\n').map(l=>l.split('|')));
-const ENR=[[/^Сейв! (.+) · (\d+) км\/ч$/,(_,a,k)=>'Save! '+a+' · '+k+' km/h'],[/^Матч идёт дальше: в сети паузы нет\. Код комнаты: (\w+)$/,(_,a)=>'The match keeps going: there is no pause online. Room code: '+a],[/^открытых комнат: (\d+)$/,(_,a)=>'open rooms: '+a],[/^Игроков: (\d+)$/,(_,a)=>'Players: '+a],[/^(\d) мин$/,(_,a)=>a+' min'],[/^Пропустить (\d+\/\d+)$/,(_,a)=>'Skip '+a],[/^Задержка (\d+) мс$/,(_,a)=>'Delay '+a+' ms'],[/^(\d+) км\/ч$/,(_,a)=>a+' km/h'],[/^Забивает (.+)$/,(_,a)=>a+' scores'],[/^(Аэриал|Пинч|Эйр-дриббл)! (.+)$/,(_,k,a)=>({'Пинч':'Pinch! ','Аэриал':'Aerial! '}[k]||'Air dribble! ')+a],[/^(.+) сносит соперника: (.+)$/,(_,a,b)=>a+' demolishes '+b],[/^Это (.+)\. Возврат через 3 секунды$/,(_,a)=>'By '+a+'. Back in 3 seconds'],[/^(.+) вернётся через 3 секунды$/,(_,a)=>a+' is back in 3 seconds'],
+const ENR=[[/^Матчей: (\d+)$/,(_,a)=>'Matches: '+a],[/^Побед: (\d+)$/,(_,a)=>'Wins: '+a],[/^Голов: (\d+)$/,(_,a)=>'Goals: '+a],[/^Сейвов: (\d+)$/,(_,a)=>'Saves: '+a],[/^Шаг (\d+) из (\d+)$/,(_,a,b)=>'Step '+a+' of '+b],[/^Сейв! (.+) · (\d+) км\/ч$/,(_,a,k)=>'Save! '+a+' · '+k+' km/h'],[/^Матч идёт дальше: в сети паузы нет\. Код комнаты: (\w+)$/,(_,a)=>'The match keeps going: there is no pause online. Room code: '+a],[/^открытых комнат: (\d+)$/,(_,a)=>'open rooms: '+a],[/^Игроков: (\d+)$/,(_,a)=>'Players: '+a],[/^(\d) мин$/,(_,a)=>a+' min'],[/^Пропустить (\d+\/\d+)$/,(_,a)=>'Skip '+a],[/^Задержка (\d+) мс$/,(_,a)=>'Delay '+a+' ms'],[/^(\d+) км\/ч$/,(_,a)=>a+' km/h'],[/^Забивает (.+)$/,(_,a)=>a+' scores'],[/^(Аэриал|Пинч|Эйр-дриббл)! (.+)$/,(_,k,a)=>({'Пинч':'Pinch! ','Аэриал':'Aerial! '}[k]||'Air dribble! ')+a],[/^(.+) сносит соперника: (.+)$/,(_,a,b)=>a+' demolishes '+b],[/^Это (.+)\. Возврат через 3 секунды$/,(_,a)=>'By '+a+'. Back in 3 seconds'],[/^(.+) вернётся через 3 секунды$/,(_,a)=>a+' is back in 3 seconds'],
  [/^(?:Выигрывает команда «(.+)»\. )?(.+ \d+:\d+ .+?)( в дополнительное время)?\.$/,(_,w,s,o)=>(w?w+' win. ':'')+s+(o?' after overtime':'')+'.'],[/^C — камера: (.+)$/,(_,a)=>'C: camera '+tr(a)],[/^Гараж: (.+)$/,(_,a)=>'Garage: '+tr(a)],[/^Скорость (.+)$/,(_,a)=>'Speed '+a],[/^снос «(.+)»$/,(_,a)=>'“'+tr(a)+'” demo'],[/^Краска «(.+)»\. Чтобы вас не путали, под машиной светится цвет команды\.$/,(_,a)=>tr(a)+' paint. Your team colour glows under the car so nobody mixes you up.'],
  [/^Чемпион: (.+)$/,(_,a)=>'Champions: '+a],[/^Тур (\d+) из (\d+)$/,(_,a,b)=>`Round ${a} of ${b}`],[/^Команды: (\d+)$/,(_,a)=>'Teams: '+a],[/^1\/(\d+) финала$/,(_,a)=>'Round of '+a*2],[/^Игрок (\d)$/,(_,a)=>'Player '+a],[/^Счёт: (.+)$/,(_,a)=>'Score: '+a],[/^Сила: (\d+)$/,(_,a)=>'Strength: '+a],[/^Удалить команду (.+)$/,(_,a)=>'Remove team '+a],[/^За: (.+)$/,(_,a)=>'As '+a]];
 function tr(s){if(lang==='ru'||!/[А-Яа-яЁё]/.test(s))return s;const t=s.trim();if(!t)return s;const p=Object.hasOwn(EN,t)?EN[t]:null;if(p!==null)return s.replace(t,()=>p);if(t.includes(' · '))return s.replace(t,()=>t.split(' · ').map(tr).join(' · '));for(const[r,f]of ENR){const m=t.match(r);if(m)return s.replace(t,()=>f(...m))}return s}
@@ -853,7 +921,7 @@ const pads=[];let padB,padO;{const add=(x,z,big)=>pads.push({x,z,big,t:0});
 function padDraw(){for(const p of pads){const on=p.t<=0,y=(p.big?2.1:.8)+sin(time*2.4+p.x)*.12;O3.position.set(p.x,y,p.z);O3.rotation.set(0,time*1.6+p.z,0);O3.scale.setScalar(on?1:.0001);O3.updateMatrix();padO[p.big?1:0].setMatrixAt(p.i,O3.matrix);if(p.big){O3.position.y=4.6;O3.updateMatrix();padO[2].setMatrixAt(p.i,O3.matrix)}}padO.forEach(o=>o.instanceMatrix.needsUpdate=true)}
 const NAMES=[['Вы','Искра','Комета'],['Шторм','Волна','Гейзер']];
 function mkCar(team,i,isMe,o){const c={team,i,me:isMe,name:o?o.name:isMe?tr('Вы'):M?M.t[team].pl[i]||tr('Без имени'):tr(!team&&!i?'Факел':NAMES[team][i]||'Бот'),p:V(),v:V(),q:new T.Quaternion(),w:V(),pp:V(),pq:new T.Quaternion(),n:V(0,1,0),f:V(),u:V(),r:V(),in:{th:0,st:0,pi:0,ro:0,jump:false,boost:false,drift:false},pj:false,boost:33,ground:true,jt:0,air:0,jumps:0,flip:0,fx:0,fr:0,dead:0,hit:0,goals:0,touch:0,saves:0,demos:0,aer:0,pinch:0,elite:0,ap:null,pin:0,trick:'',dt:0,dm:0,stuck:0,rev:0,sp:0,steer:0,bot:{t:0,x:0,ju:0},on:false};if(!isMe&&team===0&&st==='x')c.name='Искра';const hh=M?hash(M.t[team].id+i):0,sp=o?o.sp:isMe?mySpec():M?{pt:M.t[team].pt?+M.t[team].pt:0,car:M.t[team].car!==''?+M.t[team].car:hh%CARS.length,acc:(hh>>>3)%ACC.length,wh:(hh>>>5)%RIMS.length,tr:(hh>>>7)%TRAILS.length,dm:(hh>>>9)%DEMOS.length}:{pt:rnd()<.4?0:rnd()*TP|0,car:rnd()*CARS.length|0,acc:rnd()*ACC.length|0,wh:rnd()*RIMS.length|0,tr:rnd()*TRAILS.length|0,dm:rnd()*DEMOS.length|0};c.dm=sp.dm;c.ug=PAINTS[sp.pt][1]>=0;c.k=CARS[sp.car].k;c.hb=V(...CARS[sp.car].hb);c.tr=TRAILS[sp.tr];Object.assign(c,carMesh(team,sp,S));return c}
-function clearCars(){if(!NT)[2,3].forEach(i=>{const e=$('sp').children[i];if(e)e.hidden=false});if(!NT)$('skip').textContent='Пропустить';clearWrecks();for(const c of cars){dropRib(c);S.remove(c.g);c.g.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material!==beamMat&&o.material.dispose()})}cars=[]}
+function clearCars(){if(tut&&!tutGo)tutEnd();if(!NT)[2,3].forEach(i=>{const e=$('sp').children[i];if(e)e.hidden=false});if(!NT)$('skip').textContent='Пропустить';clearWrecks();for(const c of cars){dropRib(c);S.remove(c.g);c.g.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material!==beamMat&&o.material.dispose()})}cars=[]}
 const SP=[[0,-66],[26,-56],[-26,-56]];
 function axes(c){c.f.set(0,0,1).applyQuaternion(c.q);c.u.set(0,1,0).applyQuaternion(c.q);c.r.set(-1,0,0).applyQuaternion(c.q)}
 function place(c,x,z,dead){c.p.set(x,RIDE,z);c.v.set(0,0,0);c.w.set(0,0,0);c.q.setFromAxisAngle(V(0,1,0),Math.atan2(-x*(dead?0:1),-z));c.pp.copy(c.p);c.pq.copy(c.q);c.flip=c.jt=c.dead=0;c.ground=true;c.jumps=0;c.on=false;c.ap=null;c.g.visible=true;axes(c)}
@@ -907,6 +975,60 @@ function carBall(c){if(c.dead>0)return;const HB=c.hb;dq.copy(c.q).invert();const
   if(c.hit<=0){const air=!c.ground&&ball.p.y>6&&c.p.y>3,dr=c.adr&&!c.ground&&(c.ap&&(c.ap.d===1||c.ap.d===2)||catchAir(c,c.team?-1:1));c.trick='';if(air){if(!(c.dk>0))c.aer++;c.trick=c.dk>1?'эйр-дриббл':'аэриал'}const N=n.clone(),pn=!dr&&pinch(c,N,-vn);if(dr)softTouch(c,c.team?-1:1);else if(!pn&&c.elite&&st!=='free'&&!(c.adr&&popUp(c,c.team?-1:1))){const fd=c.ap&&c.ap.d===3;if(fd)c.fs=time+.5;if(!fd&&c.fs>time){}else if(fd)dribShot(c,c.team?-1:1);else aimShot(c,air);if(c.ap&&c.ap.d===3)c.ap=null}trick=c.trick=c.dk>1&&!c.ground?'эйр-дриббл':c.trick;if(air&&!pn&&!dr&&!(c.dk>0)&&spec&&c.elite){flash('','Аэриал! '+c.name,1.2);CM.ev('aer',c)}}
   if(!me&&!NT&&!c.elite&&c.hit<=0&&st!=='free'){const s=c.team?-1:1,v=ball.v,h=hypot(v.x,v.z),gx=(rnd()-.5)*GW*1.5-ball.p.x,gz=s*(L+4)-ball.p.z,gl=hypot(gx,gz);if(h>9&&v.z*s>-h*.3){const k=clamp(.1+.5*c.sk+(c.edge||0)*.7,0,.9)*(ot?1.5:1)*(gl<150?1:.5),x=lerp(v.x/h,gx/gl,min(k,.9)),z=lerp(v.z/h,gz/gl,min(k,.9)),q=hypot(x,z)||1,sp=min(60,max(h,h*(1+.35*c.sk)));v.x=x/q*sp;v.z=z/q*sp;if(v.y>14)v.y*=.6}}c.hit=.12;c.last=time;if(!c.me&&!c.rp&&st==='play'&&!(c.ap&&c.ap.d))clearBall(c);savedBy(c,v0);lastT[c.team]=c;tch=toucher=c}}
 let lastT=[null,null],time=0,trick='',NT=null,QT=false;
+/* ---------- обучение: девять шагов на пустом поле ---------- */
+let tut=null,tutGo=false;
+const TUT=[
+ {t:'Газ',k:['W','↑'],d:'Зажмите газ и проедьте вперёд. S или ↓ — тормоз и задний ход.',m:'Коснитесь круга слева и держите: машина едет вперёд. Потяните вниз, чтобы сдать назад.',f:(u,c,dt)=>u.a+=max(0,c.sp)*dt/45},
+ {t:'Руль',k:['A','D'],d:'Поворачивайте на ходу влево и вправо.',m:'Ведите круг влево и вправо на ходу.',f:(u,c)=>{const h=Math.atan2(c.f.x,c.f.z);if(u.h!=null&&abs(c.sp)>6&&c.ground){let q=h-u.h;q-=Math.round(q/(2*PI))*2*PI;u.a+=abs(q)/2.6}u.h=h}},
+ {t:'Турбо',k:['Shift','Левая кнопка мыши'],d:'Держите турбо и разгонитесь. В матче оно кончается: собирайте светящиеся площадки на поле.',m:'Держите кнопку «Турбо» и разгонитесь. В матче оно кончается: собирайте светящиеся площадки на поле.',f:(u,c,dt)=>{if(c.on)u.a+=dt/1.6}},
+ {t:'Занос',k:['Q','E'],d:'На скорости поверните и зажмите Q или E: машина развернётся резче.',m:'На скорости поверните и держите «Занос»: машина развернётся резче.',f:(u,c,dt)=>{if(c.in.drift&&c.ground&&abs(c.sp)>7)u.a+=dt/.7}},
+ {t:'Прыжок',k:['Пробел','Правая кнопка мыши'],d:'Подпрыгните два раза.',m:'Нажмите «Прыжок» два раза подряд с приземлением.',f:(u,c)=>{const j=c.jumps>0||!c.ground&&c.in.jump;if(j&&!u.j)u.a+=.5;if(c.ground)u.j=false;else if(j)u.j=true}},
+ {t:'Сальто',k:['Пробел','W + Пробел'],d:'Прыгните и сразу нажмите прыжок ещё раз, держа W. Сальто разгоняет и сильно бьёт по мячу.',m:'Прыгните и сразу нажмите «Прыжок» ещё раз, отведя круг в сторону. Сальто разгоняет и сильно бьёт по мячу.',f:(u,c)=>{if(c.flip>0)u.a=1}},
+ {t:'Полёт',k:['Пробел','S','Shift'],d:'Прыгните, поднимите нос кнопкой S и держите турбо. Продержитесь в воздухе повыше.',m:'Прыгните, потяните круг вниз, чтобы поднять нос, и держите «Турбо». Продержитесь в воздухе повыше.',f:(u,c,dt)=>{if(!c.ground&&c.p.y>6&&c.on)u.a+=dt/.8}},
+ {t:'Удар по мячу',k:['W','C'],d:'Врежьтесь в мяч. C переключает камеру: на мяч или за машиной.',m:'Врежьтесь в мяч. Кнопка «Камера» переключает вид: на мяч или за машиной.',b:1,go:()=>tutPut(-20,12),f:(u,c)=>{if(u.n==null)u.n=c.touch;if(c.touch>u.n)u.a=1}},
+ {t:'Гол',k:['W','Shift'],d:'Разгонитесь и забейте в бирюзовые ворота перед вами.',m:'Разгонитесь и забейте в бирюзовые ворота перед вами.',b:1,go:()=>tutPut(L-95,L-52),f:u=>{if(st==='goal'||st==='replay')u.a=1}}];
+function tutPut(cz,bz){place(me,0,cz);me.q.identity();me.v.set(0,0,0);me.w.set(0,0,0);axes(me);me.pp.copy(me.p);me.pq.copy(me.q);ball.p.set(0,BR+.02,bz);ball.v.set(0,0,0);ball.w.set(0,0,0);ball.pp.copy(ball.p);me.touch=0;if(tut)tut.n=null;ballCam=true;resetCam();hud()}
+function startTut(){audio();const m=set.mode;set.mode='free';tutGo=true;ballM.visible=ring.visible=true;$('menu').hidden=true;start(false);tutGo=false;set.mode=m;tutPut(-60,L-20);ball.p.set(W-20,BR+.02,L-30);ball.pp.copy(ball.p);ballCam=false;resetCam();tut={i:-1,a:0,w:0};document.body.classList.add('tut');tutStep(0);hud();if(document.activeElement)document.activeElement.blur()}
+function tutStep(i){const o=TUT[i];Object.assign(tut,{i,a:0,w:0,h:null,j:true,n:null});if(o.go&&st==='free')o.go();const w=$('tu');w.replaceChildren(el('small',{textContent:`Шаг ${i+1} из ${TUT.length}`}),el('h2',{textContent:o.t}));if(!touch)w.append(el('div',{id:'tk'},...o.k.map(x=>el('kbd',{textContent:x}))));
+ const B=(t,f)=>el('button',{textContent:t,onclick:e=>{e.currentTarget.blur();f()}});w.append(el('p',{textContent:touch?o.m:o.d}),el('div',{id:'tpb'},el('i')),el('div',{className:'b'},...(o.go?[B('Мяч заново',()=>{if(st==='free'&&!paused)o.go()})]:[]),B('Дальше',tutNext),B('Выйти',toMenu)));tut.bar=w.querySelector('#tpb i')}
+function tutNext(){if(!tut)return;if(tut.i+1<TUT.length)return tutStep(tut.i+1);set.tut=1;saveSet();toMenu();$('ttl').textContent='Готово!';$('lead').textContent='Вы знаете всё, что нужно. Начните матч с ботами уровня «Новичок» или позовите друга в «Игру по сети».'}
+function tutTick(dt){const u=tut,w=$('tu');w.hidden=paused||st==='replay';if(paused||!me)return;
+ if(u.w>0){u.w-=dt;if(u.w<=0&&(u.i<TUT.length-1||st==='free'))tutNext();else if(u.w<=0)u.w=.05;return}
+ TUT[u.i].f(u,me,dt);const a=clamp(u.a,0,1);u.bar.style.transform=`scaleX(${a})`;if(a>=1){u.w=u.i===TUT.length-1?1.5:.9;if(st==='free'){flash('Отлично!','',.9);tone(660,.12,.16);tone(990,.22,.14)}}}
+function tutEnd(){tut=null;$('tu').hidden=true;document.body.classList.remove('tut')}
+$('hw').onclick=startTut;
+/* ---------- профиль: вход по имени, у каждого свой гараж, турниры и счёт. Всё лежит в этом браузере ---------- */
+const PFK=['car','acc','wh','tr','dm','pt','fin'],PFC=['#ff8d72','#4fdcd5','#ffd23f','#b9a2ff','#8fd16a','#ff9fc4'];
+let PF={cur:'',list:[],guest:null},pfErr='',pfIn='',pfBad=false;try{const d=JSON.parse(localStorage['turbobol-profiles']||'null');if(d&&Array.isArray(d.list))PF={cur:String(d.cur||''),list:d.list.filter(p=>p&&typeof p.n==='string'&&p.id).slice(0,30),guest:d.guest||null}}catch(e){}
+const pfNow=()=>PF.list.find(p=>p.id===PF.cur)||null,pfSave=()=>{try{localStorage['turbobol-profiles']=JSON.stringify(PF);pfBad=false}catch(e){pfBad=true}},pfClean=s=>typeof s==='string'?s.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g,'').trim().slice(0,16):'';
+const pfTake=()=>({s:Object.fromEntries(PFK.map(k=>[k,set[k]])),c:JSON.parse(JSON.stringify({cups,cur}))}),pfRec=r=>Object.fromEntries(['m','w','g','s'].map(k=>[k,Num(r&&r[k],0,1e6)|0]));
+function pfGear(s){s=s||{};const n={car:CARS,acc:ACC,wh:RIMS,tr:TRAILS,dm:DEMOS,pt:PAINTS},d={car:0,acc:1,wh:0,tr:0,dm:0,pt:0},o={};for(const k in n)o[k]=Num(+s[k],0,n[k].length-1,d[k])|0;o.fin=/^(\d|10|r)$/.test(String(s.fin))?String(s.fin):'0';return o}
+function pfPut(d,name){d=d||{};Object.assign(set,pfGear(d.s));set.nick=name;const c=d.c;cups=c&&Array.isArray(c.cups)?c.cups.filter(x=>x&&Array.isArray(x.teams)&&x.L&&x.C):[];cur=clamp(c&&c.cur|0,0,max(0,cups.length-1));save();saveSet();gname();segs()}
+function pfStash(){const p=pfNow(),t=pfTake();if(p)Object.assign(p,t);else PF.guest=t}
+function pfOpen(id){pfStash();const p=PF.list.find(x=>x.id===id);PF.cur=p?p.id:'';pfPut(p||PF.guest,p?p.n:'');if(!p)PF.guest=null;pfErr='';pfSave();accUI();pfUI()}
+// первый профиль забирает то, что уже собрано без входа
+function pfNew(name,x={}){name=pfClean(name);if(!name)return pfErr='Впишите имя.',pfUI();if(!x.gid&&PF.list.some(p=>p.n.toLowerCase()===name.toLowerCase()))return pfErr='Такой профиль уже есть на этом устройстве, выберите его ниже.',pfUI();if(PF.list.length>=30)return pfErr='Слишком много профилей, удалите лишний.',pfUI();
+ const own=!PF.cur&&!x.s,id='p'+Date.now().toString(36)+(rnd()*1e6|0).toString(36),p={id,n:name,r:pfRec(x.r),...(x.gid?{gid:x.gid,p:x.p}:{}),...(own?pfTake():{s:pfGear(x.s),c:x.c||null})};if(own)PF.guest=null;else pfStash();PF.list.push(p);PF.cur=id;pfPut(p,name);pfErr='';pfIn='';pfSave();accUI();pfUI()}
+function pfDel(){const id=PF.cur;PF.list=PF.list.filter(p=>p.id!==id);PF.cur='';pfPut(PF.guest,'');PF.guest=null;pfSave();accUI();pfUI()}
+function pfOver(){const p=pfNow();if(!p||!me||tut)return;const t=me.team;p.r=pfRec(p.r);p.r.m++;if(score[t]>score[1-t])p.r.w++;p.r.g+=me.goals;p.r.s+=me.saves;pfSave()}
+const pfCode=()=>{pfStash();const p=pfNow(),b=new TextEncoder().encode(JSON.stringify({n:p.n,r:p.r,s:p.s,c:p.c}));let t='';for(const x of b)t+=String.fromCharCode(x);return'TB1.'+btoa(t)};
+function pfImport(t){let d=null;t=String(t).replace(/\s+/g,'');try{if(/^TB1\./.test(t)&&t.length<3e6)d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.slice(4)),c=>c.charCodeAt(0))))}catch(e){}const n=d&&pfClean(d.n);if(!n)return pfErr='Код не подошёл. Скопируйте его целиком.',pfUI();
+ let k=n,i=2;while(PF.list.some(p=>p.n.toLowerCase()===k.toLowerCase()))k=n.slice(0,13)+' '+i++;pfNew(k,{r:d.r,s:d.s||{},c:d.c})}
+const pfFace=(p,z)=>{const e=el('i',{className:'pfa',textContent:(p.n[0]||'?').toUpperCase()});e.style.background=PFC[hash(p.id)%PFC.length];if(z)e.classList.add('z');return e},recOf=p=>{const r=pfRec(p.r);return`Матчей: ${r.m} · Побед: ${r.w} · Голов: ${r.g} · Сейвов: ${r.s}`};
+function accUI(){const p=pfNow(),b=el('button',{className:'ac',onclick:()=>{audio();pfShow()}});if(p)b.append(pfFace(p),el('b',{className:'nm',textContent:p.n}),el('span',{textContent:'Профиль'}));else b.append(el('b',{textContent:'Войти в профиль'}),el('span',{textContent:'свой гараж и счёт'}));$('acc').replaceChildren(b)}
+function pfShow(){pfErr='';$('menu').hidden=true;$('pf').hidden=false;pfUI();const i=$('px').querySelector('input');if(i&&!touch)i.focus()}
+function pfHide(){$('pf').hidden=true;$('menu').hidden=false;$('go').focus({preventScroll:true})}
+function pfUI(){if($('pf').hidden)return;const w=$('px'),p=pfNow(),B=(t,c,f)=>el('button',{className:c,textContent:t,onclick:f}),err=[...(pfErr?[el('p',{textContent:pfErr,role:'alert'})]:[]),...(pfBad?[el('p',{textContent:'Браузер не даёт сохранять данные: профиль пропадёт, когда закроете страницу.'})]:[])];
+ if(p){w.replaceChildren(el('div',{className:'pfh'},pfFace(p,1),el('div',{},el('h1',{className:'d nm',textContent:p.n}),el('p',{textContent:recOf(p)}))),...err,B('Играть','big',pfHide),el('div',{className:'bar'},B('Гараж','alt',()=>{$('pf').hidden=true;openGarage()}),B('Сменить профиль','alt',()=>pfOpen(''))),
+   el('h2',{textContent:'Другое устройство'}),el('p',{textContent:'Скопируйте код и вставьте его в окне «Вход» на другом устройстве. Перенесутся гараж, турниры и счёт.'}),el('div',{className:'bar'},B('Скопировать код профиля','alt',e=>copyText(e.currentTarget,pfCode())),sure('Удалить профиль',pfDel)));return}
+ const inp=el('input',{maxLength:16,autocomplete:'off',spellcheck:false,value:pfIn,oninput:e=>pfIn=e.target.value,onkeydown:e=>{if(e.key==='Enter')pfNew(pfIn)}}),ci=el('input',{autocomplete:'off',spellcheck:false,ariaLabel:'Код профиля',placeholder:tr('Код профиля'),onkeydown:e=>{if(e.key==='Enter')pfImport(ci.value)}});
+ const g=el('div',{id:'gg'});w.replaceChildren(el('h1',{className:'d',textContent:'Вход'}),el('p',{textContent:'Впишите имя, пароль не нужен. У каждого профиля свой гараж, турниры и счёт. Они хранятся в этом браузере.'}),...err,el('label',{},'Имя',inp),B('Войти в профиль','big',()=>pfNew(pfIn)),g,
+  ...(PF.list.length?[el('h2',{textContent:'Профили на этом устройстве'}),...PF.list.map(q=>el('div',{className:'nr'},pfFace(q),el('div',{},el('b',{className:'nm',textContent:q.n}),el('small',{textContent:recOf(q)})),el('button',{textContent:'Выбрать',onclick:()=>pfOpen(q.id)})))]:[]),
+  el('h2',{textContent:'Перенести с другого устройства'}),el('div',{className:'jc pj'},ci,B('Перенести','',()=>pfImport(ci.value))),el('div',{className:'bar'},B('Назад','alt',pfHide)));gBtn(g)}
+/* кнопка Google: только на своём сайте, когда вписан client id */
+const GID=(document.querySelector('meta[name=google-client-id]')||{}).content||'',jwt=t=>{try{return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))))}catch(e){return null}};
+function gBtn(box){if(!WEB||!/\.apps\.googleusercontent\.com$/.test(GID)||!/^https?:$/.test(location.protocol))return;const go=()=>{google.accounts.id.initialize({client_id:GID,callback:r=>{const p=jwt(r.credential||'');if(!p||!p.sub)return;const o=PF.list.find(q=>q.gid===String(p.sub));o?pfOpen(o.id):pfNew(p.given_name||p.name||'Google',{gid:String(p.sub)})}});google.accounts.id.renderButton(box,{theme:'filled_black',size:'large',text:'signin_with',shape:'rectangular',width:300,locale:lang})};
+ if(window.google&&google.accounts)return go();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>{if(box.isConnected)go()};s.onerror=()=>{if(box.isConnected)box.textContent='Вход через Google сейчас не загрузился. Играть можно и без него.'};document.head.append(s)}
 /* ---------- игра по сети ----------
    Матч считает компьютер хоста. Гости шлют нажатия, получают снимок поля ~30 раз в секунду,
    ставят его и доигрывают свои ещё не учтённые нажатия, поэтому своя машина слушается сразу. */
@@ -1336,7 +1458,7 @@ function pad(c,s){let b=null,m=100;for(const p of pads)if(p.big&&p.t<1){const d=
 /* ---------- ввод ---------- */
 const K={},joy={x:0,y:0,on:false,b:false,j:false,d:false};let touch=matchMedia('(pointer:coarse)').matches,gpPrev=[];
 const playing=()=>(me||spec)&&!paused&&['count','play','free','goal','replay'].includes(st);
-addEventListener('keydown',e=>{if(e.key==='Meta'||e.key==='Alt')calm();if(!e.shiftKey)K.ShiftLeft=K.ShiftRight=0;if(e.ctrlKey||e.metaKey)return;if(!$('net').hidden){if(e.code==='Escape'&&!net)hideNet();return}if(cupOpen){if(e.code==='Escape')closeCup();return}if(garage){if(e.code==='Escape')closeGarage();return}if(spec&&playing()&&!e.repeat){const n='123456'.indexOf(e.key);if(n>=0&&e.key.length===1)setCam(n);if(scam!==5&&e.code==='ArrowLeft')who(-1);if(scam!==5&&e.code==='ArrowRight')who(1);if(e.code==='KeyH'){barOff=!barOff;hud()}}if(playing()&&/^(Space|Arrow|Tab)/.test(e.code))e.preventDefault();if(e.repeat)return;K[e.code]=1;if(e.code==='Escape'||e.code==='KeyP'){if(playing())pause();else if(paused)resume()}
+addEventListener('keydown',e=>{if(e.key==='Meta'||e.key==='Alt')calm();if(!e.shiftKey)K.ShiftLeft=K.ShiftRight=0;if(e.ctrlKey||e.metaKey)return;if(!$('pf').hidden){if(e.code==='Escape')pfHide();return}if(!$('net').hidden){if(e.code==='Escape'&&!net)hideNet();return}if(cupOpen){if(e.code==='Escape')closeCup();return}if(garage){if(e.code==='Escape')closeGarage();return}if(spec&&playing()&&!e.repeat){const n='123456'.indexOf(e.key);if(n>=0&&e.key.length===1)setCam(n);if(scam!==5&&e.code==='ArrowLeft')who(-1);if(scam!==5&&e.code==='ArrowRight')who(1);if(e.code==='KeyH'){barOff=!barOff;hud()}}if(playing()&&/^(Space|Arrow|Tab)/.test(e.code))e.preventDefault();if(e.repeat)return;K[e.code]=1;if(e.code==='Escape'||e.code==='KeyP'){if(playing())pause();else if(paused)resume()}
  if(e.code==='KeyC')swapCam();if(e.code==='KeyM'){setSound(mute)}if(e.code==='KeyR'&&st==='free'&&!paused)feed();if(e.code==='Enter')skip()});
 addEventListener('keyup',e=>{K[e.code]=0;if(!e.shiftKey)K.ShiftLeft=K.ShiftRight=0;if(e.key==='Meta')calm()});addEventListener('blur',()=>{calm();if(playing()&&!spec&&!NT)pause()});
 // кнопки мыши и Shift сверяются с реальным состоянием при каждом событии, чтобы ничего не залипало
@@ -1364,7 +1486,7 @@ function goal(team,g){const b=g?V(...[0,1,2].map(i=>Num(Array.isArray(g.b)?g.b[i
  if(st==='menu'){st='mgoal';tm=3.6;return}if(!training&&!g){score[team]++;if(scorer)scorer.goals++}st='goal';tm=3.1;[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.35,.14,'triangle'),i*110));
  const who=training||scorer&&scorer.me?'Забили вы':own?'Автогол':`Забивает ${scorer.name}`;const tk=trick&&scorer?' · '+trick:'';info=`${who}${tk} · ${sp} км/ч · ${FN[fin.k]}`;if(M||spec)info=TN[team]+' · '+info;flash((NT?me&&team!==me.team:team&&me&&!training)?'Гол в ваши ворота':'Гол!',(M||spec?TN[team]+' · ':'')+`${who}${tk} · ${sp} км/ч`,fin.k>=AF?1.3:2.4);hud();if(spec)CM.goal(team,own,trick,sp)}
 function goReplay(){st='replay';const g=rec.gi,ti=rec.ti;rep=max(0,ti>=0?min(ti-80,g-130):g-190);tm=0;endFin();clearWrecks();flash('');$('ri').textContent=info;hud()}
-function tick(dt){ // раз в кадр
+function tick(dt){if(tut)tutTick(dt); // раз в кадр
  CM.tick(dt);
  if(st==='count'){const o=Math.ceil(tm-.99);tm-=dt;const n=Math.ceil(tm-.99);if(n>0)flash(n,ot?'Дополнительное время: до первого гола':TH.n,.5);if(n!==o)tone(n>0?440:880,.25,.2);if(tm<=.99&&!cli()){st='play';flash('Поехали!','',.8)}}
  else if(st==='play'){if(!ot){clock-=dt;if(clock<=0){clock=0;if(!cli()&&ball.p.y<BR+.25){if(score[0]===score[1]&&!(M&&M.draw)){ot=true;clock=0;st='count';kickoff();tm=3.99}else over()}}}else clock+=dt}
@@ -1374,13 +1496,13 @@ function tick(dt){ // раз в кадр
  if(fm>0&&(fm-=dt)<=0){$('msg').textContent=$('sub').textContent=''}}
 function next(){endFin();clearWrecks();for(const q of pv)q.l=0;ballM.visible=ring.visible=true;flash('','',.1);if(training){st='free';kickoff();return hud()}if(ot||clock<=0&&(score[0]!==score[1]||M&&M.draw))return over();if(clock<=0)ot=true;st='count';kickoff();tm=3.99;hud()}
 function skip(){if(NT)return voteSkip();if(st==='replay'&&!paused&&tm>.3)next()}
-function over(){st='over';CM.end();cars.forEach(c=>c.on=false);const mt=NT&&me?me.team:0,w=score[mt]>score[1-mt];tone(w?660:220,.8,.25,'triangle',w?1320:110);excite=1;hud();{const tie=score[0]===score[1],k=score[0]>score[1]?0:1;if(M)M.done(score,ot,[0,1].map(t=>{const g=[0,0,0];cars.forEach(c=>{if(c.team===t)g[c.i]+=c.goals});return g}));menu(tie?'Ничья':spec?'Победа':w?'Победа':'Поражение',(spec&&!tie?`Выигрывает команда «${TN[k]}». `:'')+`${TN[0]} ${score[0]}:${score[1]} ${TN[1]}${ot?' в дополнительное время':''}.`,NT?'В комнату':M?'К турниру':'Ещё матч');if(M){const n=nextGame();$('go2').hidden=!n;$('go2').textContent='Смотреть следующий матч'}$('opts').hidden=$('gb').hidden=$('cb').hidden=$('mp').hidden=$('fo').hidden=$('lng').hidden=!!(M||NT);if(NT)$('go2').textContent='Выйти из комнаты'}
+function over(){st='over';pfOver();CM.end();cars.forEach(c=>c.on=false);const mt=NT&&me?me.team:0,w=score[mt]>score[1-mt];tone(w?660:220,.8,.25,'triangle',w?1320:110);excite=1;hud();{const tie=score[0]===score[1],k=score[0]>score[1]?0:1;if(M)M.done(score,ot,[0,1].map(t=>{const g=[0,0,0];cars.forEach(c=>{if(c.team===t)g[c.i]+=c.goals});return g}));menu(tie?'Ничья':spec?'Победа':w?'Победа':'Поражение',(spec&&!tie?`Выигрывает команда «${TN[k]}». `:'')+`${TN[0]} ${score[0]}:${score[1]} ${TN[1]}${ot?' в дополнительное время':''}.`,NT?'В комнату':M?'К турниру':'Ещё матч');if(M){const n=nextGame();$('go2').hidden=!n;$('go2').textContent='Смотреть следующий матч'}$('opts').hidden=$('gb').hidden=$('cb').hidden=$('mp').hidden=$('hw').hidden=$('acc').hidden=$('fo').hidden=$('lng').hidden=!!(M||NT);if(NT)$('go2').textContent='Выйти из комнаты'}
  const t=$('res');t.hidden=false;t.textContent='';const row=(a,h,cl)=>{const r=t.insertRow();r.className=cl||'';a.forEach(x=>{const c=document.createElement(h);c.textContent=x;r.append(c)})};row(['Игрок','Голы','Удары','Сейвы','Сносы','Аэриалы','Пинчи'],'th');[...cars].sort((a,b)=>a.team-b.team||b.goals-a.goals).forEach(c=>row([c.name,c.goals,c.touch,c.saves,c.demos,c.aer,c.pinch],'td','t'+c.team));[...t.rows].forEach(r=>{const k=r.className==='t1'?1:r.className==='t0'?0:-1;if(k>=0)r.cells[0].style.color='#'+f1c.set(TC[k]).lerp(WHT,.4).getHexString()})}
 /* ---------- интерфейс ---------- */
 let barOff=false;
-function hud(){const on=(me||spec)&&!['menu','mgoal','over'].includes(st);document.body.classList.toggle('sv',spec);document.body.classList.toggle('rpl',st==='replay');$('sp').hidden=!spec||paused||st==='replay'||barOff;$('tn').hidden=training||st==='replay';document.body.classList.toggle('tc',touch);$('hud').hidden=!on;$('touch').hidden=!(on&&touch&&st!=='over'&&!paused&&(!spec||scam===5));$('sa').textContent=score[0];$('sb').textContent=score[1];$('score').hidden=training;$('rp').hidden=st!=='replay';$('gauge').hidden=spec||st==='replay';$('pz').hidden=st==='replay'&&innerWidth<400;$('sd').hidden=st==='replay';hint()}
+function hud(){if(tut)$("tu").hidden=paused||st==="replay";const on=(me||spec)&&!['menu','mgoal','over'].includes(st);document.body.classList.toggle('sv',spec);document.body.classList.toggle('rpl',st==='replay');$('sp').hidden=!spec||paused||st==='replay'||barOff;$('tn').hidden=training||st==='replay';document.body.classList.toggle('tc',touch);$('hud').hidden=!on;$('touch').hidden=!(on&&touch&&st!=='over'&&!paused&&(!spec||scam===5));$('sa').textContent=score[0];$('sb').textContent=score[1];$('score').hidden=training;$('rp').hidden=st!=='replay';$('gauge').hidden=spec||st==='replay';$('pz').hidden=st==='replay'&&innerWidth<400;$('sd').hidden=st==='replay';hint()}
 function hint(){$('hint').hidden=spec||touch||st==='replay'||st==='over';$('hint').textContent=(training?'R — мяч к себе · ':'')+'C — камера: '+(ballCam?'на мяч':'за машиной')}
-function menu(t,l,g){$('ttl').textContent=t;$('lead').textContent=l;$('go').textContent=g;$('res').hidden=true;$('go2').hidden=st==='menu';$('go2').textContent=M?'Выйти без результата':'Выйти в меню';$('opts').hidden=$('gb').hidden=$('cb').hidden=$('mp').hidden=$('fo').hidden=$('lng').hidden=st!=='menu';$('menu').hidden=false;$('touch').hidden=true;$('go').focus({preventScroll:true})}
+function menu(t,l,g){$('ttl').textContent=t;$('lead').textContent=l;$('go').textContent=g;$('res').hidden=true;$('go2').hidden=st==='menu';$('go2').textContent=M?'Выйти без результата':'Выйти в меню';$('opts').hidden=$('gb').hidden=$('cb').hidden=$('mp').hidden=$('hw').hidden=$('acc').hidden=$('fo').hidden=$('lng').hidden=st!=='menu';$('menu').hidden=false;$('touch').hidden=true;$('go').focus({preventScroll:true})}
 function pause(){if(NT){if(st==='over')return;if(netMenu)return resume();netMenu=true;calm();menu('Меню','Матч идёт дальше: в сети паузы нет. Код комнаты: '+showCode(NT.code),'Вернуться');$('go2').textContent='Выйти из комнаты';return}if(paused||st==='over')return;paused=true;CM.stop();calm();menu('Пауза','Матч подождёт.','Продолжить');hud()}
 function resume(){paused=netMenu=false;$('menu').hidden=true;audio();hud()}
 function toMenu(){paused=false;ballM.visible=ring.visible=true;flash('');start(true);menu('Турбобол','Футбол на реактивных машинах. Разгоняйтесь, взлетайте со стен и вколачивайте мяч в бирюзовые ворота.','Играть')}
@@ -1809,7 +1931,8 @@ function advance(dt,skip){if(garage)return drawGarage(dt);if(NT)hs=0;if(hs>0&&!p
   bots(DT);step(DT)}}if(NT)pump();if(!skip)draw(paused?0:dt,acc/DT)}
 function frame(t){requestAnimationFrame(frame);const raw=(t-lt)/1000;lt=t;if(cupOpen){if(ac&&crowdG)crowdG.gain.value=0;return}advance(clamp(raw,0,.05)*(spec&&!NT&&!paused&&st!=='replay'?spd:1));
  if(raw<.3&&!document.hidden){fr++;if(raw>.026)slow++;if(fr>150){if(slow>90&&ultra){set.gfx='1';gfx();segs()}else if(slow>90&&postOn()&&bladesOff){postOff=true}else if(slow>90&&blades.visible){bladesOff=true;blades.visible=false}else if(slow>90&&pr>.6){pr=max(.6,pr*.75);if(pr<1)R.shadowMap.enabled&&(sun.shadow.mapSize.set(1024,1024),sun.shadow.map&&(sun.shadow.map.dispose(),sun.shadow.map=null));size()}fr=slow=0}}}
-window.turbobol={touchBy:c=>{toucher=c;lastT[c.team]=c},trick:()=>trick,get net(){return net},get NT(){return NT},setStadium,THEMES,CM,setGfx:v=>{set.gfx=v;gfx()},get post(){return[postOff,bladesOff,pr]},playFin:(k,x,z,t)=>playFin(k,V(x,3,z),Math.sign(z),t),get info(){return R.info.render},get fly(){return fly},setCam,finishNow,get cups(){return cups},simScore,games,champion,table,get spec(){return spec},get pred(){return pred},advance,start,get s(){return{st,score,clock,me,cars,ball,ot,demolish,rep,rec,fin}},set clock(v){clock=v},K};
+accUI();
+window.turbobol={startTut,get tut(){return tut},touchBy:c=>{toucher=c;lastT[c.team]=c},trick:()=>trick,get net(){return net},get NT(){return NT},setStadium,THEMES,CM,setGfx:v=>{set.gfx=v;gfx()},get post(){return[postOff,bladesOff,pr]},playFin:(k,x,z,t)=>playFin(k,V(x,3,z),Math.sign(z),t),get info(){return R.info.render},get fly(){return fly},setCam,finishNow,get cups(){return cups},simScore,games,champion,table,get spec(){return spec},get pred(){return pred},advance,start,get s(){return{st,score,clock,me,cars,ball,ot,demolish,rep,rec,fin}},set clock(v){clock=v},K};
 if(lang==='en'){document.documentElement.lang='en';trAll(document.body)}gfx();$('sd').classList.toggle('off',mute);$('sd').setAttribute('aria-label',mute?'Включить звук':'Выключить звук');start(true);setTimeout(()=>{try{if(st==='menu'&&!garage&&!cupOpen&&!/still/.test(location.hash))renderAll(true)}catch(e){}},2500);if(document.fonts&&document.fonts.load)document.fonts.load('400 40px "Russo One"','ТУРБОБОЛ').then(()=>LEDS.forEach(t=>t.redraw&&(t.redraw(),t.needsUpdate=true))).catch(()=>{});if(!/still/.test(location.hash))requestAnimationFrame(frame);
 }
 </script>
