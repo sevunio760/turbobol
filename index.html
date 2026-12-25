@@ -188,7 +188,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:20px 0 0;font
 #ab{position:absolute;right:14px;top:120px;min-width:46px;height:40px;border-radius:10px;background:var(--sun);color:var(--ink);font-weight:700;font-size:14px;padding:0 10px;pointer-events:auto}body.tc #ab{top:66px}
 #adm{position:fixed;right:70px;top:12px;width:min(330px,calc(100% - 84px));max-height:calc(100% - 24px);overflow:auto;background:#2b1230f2;border-radius:12px;padding:12px;z-index:30;touch-action:pan-y}
 #adm h2{display:flex;justify-content:space-between;align-items:center;font:400 20px "Russo One",Rubik,sans-serif;margin:0;color:var(--sun)}#adm h2 button{flex:none;width:44px}#adm small{display:block;font-size:14px;margin:10px 0 4px}#adm p{margin:8px 0 0;font-size:15px}#adm .r{display:flex;gap:6px;margin-bottom:6px;align-items:center}#adm .r b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#adm button{flex:1;min-height:44px;border-radius:8px;background:#ffffff1f;font-size:14px;padding:0 8px}#adm .r b+button{flex:none;padding:0 14px}#adm button:hover{background:#ffffff38}#adm button[aria-pressed=true]{background:var(--paper);color:var(--ink)}#adm input{flex:2;min-width:0;height:44px;border:0;border-radius:8px;padding:0 10px;font:500 16px Rubik,sans-serif;background:var(--paper);color:var(--ink)}
+#adm button{flex:1;min-height:44px;border-radius:8px;background:#ffffff1f;font-size:14px;padding:0 8px}#adm .pn{margin:8px 0 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#adm button:disabled{opacity:.4}#adm .r b+button{flex:none;padding:0 14px}#adm button:hover{background:#ffffff38}#adm button[aria-pressed=true]{background:var(--paper);color:var(--ink)}#adm input{flex:2;min-width:0;height:44px;border:0;border-radius:8px;padding:0 10px;font:500 16px Rubik,sans-serif;background:var(--paper);color:var(--ink)}
 #dv{position:fixed;left:50%;top:92px;transform:translateX(-50%);max-width:min(560px,calc(100% - 24px));background:#2b1230f2;border-radius:10px;padding:10px 16px;z-index:29;pointer-events:none;font-size:17px;overflow-wrap:anywhere}#dv b{margin-right:8px}
 </style>
 <div id="adm" hidden></div><div id="dv" role="status" hidden></div>
@@ -688,10 +688,22 @@ W + Пробел|W + Space
 Счёт равный: сначала добавьте гол|The score is level: add a goal first
 +30 с|+30 s
 -30 с|-30 s
+Таймаут|Timeout
+Бан|Ban
+Точно?|Sure?
+5 мин|5 min
+30 мин|30 min
+1 ч|1 h
+1 день|1 day
+Баны и таймауты|Bans and timeouts
+навсегда|permanent
+Снять|Lift
+Вы забанены в игре по сети. С ботами играть можно.|You are banned from online play. You can still play with bots.
+Хост этой комнаты забанен. Выберите другую.|The host of this room is banned. Choose another one.
 ВПЕРЁД!|GO GO GO!
 ГОЛ!|GOAL!
 ДО ПЕРВОГО ГОЛА|NEXT GOAL WINS`.split('\n').map(l=>l.split('|')));
-const ENR=[[/^(.+) ([+-]1)$/,(_,a,b)=>tr(a)+' '+b],[/^Счёт изменён: (.+) ([+-]1)$/,(_,a,b)=>'Score changed: '+tr(a)+' '+b],[/^Время изменено: ([+-]30) с$/,(_,a)=>'Time changed: '+a+' s'],[/^Матчей: (\d+)$/,(_,a)=>'Matches: '+a],[/^Побед: (\d+)$/,(_,a)=>'Wins: '+a],[/^Голов: (\d+)$/,(_,a)=>'Goals: '+a],[/^Сейвов: (\d+)$/,(_,a)=>'Saves: '+a],[/^Шаг (\d+) из (\d+)$/,(_,a,b)=>'Step '+a+' of '+b],[/^Сейв! (.+) · (\d+) км\/ч$/,(_,a,k)=>'Save! '+a+' · '+k+' km/h'],[/^Матч идёт дальше: в сети паузы нет\. Код комнаты: (\w+)$/,(_,a)=>'The match keeps going: there is no pause online. Room code: '+a],[/^открытых комнат: (\d+)$/,(_,a)=>'open rooms: '+a],[/^Игроков: (\d+)$/,(_,a)=>'Players: '+a],[/^(\d) мин$/,(_,a)=>a+' min'],[/^Пропустить (\d+\/\d+)$/,(_,a)=>'Skip '+a],[/^Задержка (\d+) мс$/,(_,a)=>'Delay '+a+' ms'],[/^(\d+) км\/ч$/,(_,a)=>a+' km/h'],[/^Забивает (.+)$/,(_,a)=>a+' scores'],[/^(Аэриал|Пинч|Эйр-дриббл)! (.+)$/,(_,k,a)=>({'Пинч':'Pinch! ','Аэриал':'Aerial! '}[k]||'Air dribble! ')+a],[/^(.+) сносит соперника: (.+)$/,(_,a,b)=>a+' demolishes '+b],[/^Это (.+)\. Возврат через 3 секунды$/,(_,a)=>'By '+a+'. Back in 3 seconds'],[/^(.+) вернётся через 3 секунды$/,(_,a)=>a+' is back in 3 seconds'],
+const ENR=[[/^(Бан снят|Забанен): (.*)$/,(_,k,n)=>(k==='Забанен'?'Banned: ':'Ban lifted: ')+n],[/^Таймаут на (\d+) (мин|ч|дн): (.*)$/,(_,a,u,n)=>'Timeout for '+a+' '+({мин:'min',ч:'h',дн:'d'})[u]+': '+n],[/^ещё (\d+) (мин|ч|дн)$/,(_,a,u)=>a+' '+({мин:'min',ч:'h',дн:'d'})[u]+' left'],[/^Вам дали таймаут\. По сети можно будет играть через (\d+) (мин|ч|дн)\.$/,(_,a,u)=>'You got a timeout. You can play online again in '+a+' '+({мин:'min',ч:'h',дн:'d'})[u]+'.'],[/^(.+) ([+-]1)$/,(_,a,b)=>tr(a)+' '+b],[/^Счёт изменён: (.+) ([+-]1)$/,(_,a,b)=>'Score changed: '+tr(a)+' '+b],[/^Время изменено: ([+-]30) с$/,(_,a)=>'Time changed: '+a+' s'],[/^Матчей: (\d+)$/,(_,a)=>'Matches: '+a],[/^Побед: (\d+)$/,(_,a)=>'Wins: '+a],[/^Голов: (\d+)$/,(_,a)=>'Goals: '+a],[/^Сейвов: (\d+)$/,(_,a)=>'Saves: '+a],[/^Шаг (\d+) из (\d+)$/,(_,a,b)=>'Step '+a+' of '+b],[/^Сейв! (.+) · (\d+) км\/ч$/,(_,a,k)=>'Save! '+a+' · '+k+' km/h'],[/^Матч идёт дальше: в сети паузы нет\. Код комнаты: (\w+)$/,(_,a)=>'The match keeps going: there is no pause online. Room code: '+a],[/^открытых комнат: (\d+)$/,(_,a)=>'open rooms: '+a],[/^Игроков: (\d+)$/,(_,a)=>'Players: '+a],[/^(\d) мин$/,(_,a)=>a+' min'],[/^Пропустить (\d+\/\d+)$/,(_,a)=>'Skip '+a],[/^Задержка (\d+) мс$/,(_,a)=>'Delay '+a+' ms'],[/^(\d+) км\/ч$/,(_,a)=>a+' km/h'],[/^Забивает (.+)$/,(_,a)=>a+' scores'],[/^(Аэриал|Пинч|Эйр-дриббл)! (.+)$/,(_,k,a)=>({'Пинч':'Pinch! ','Аэриал':'Aerial! '}[k]||'Air dribble! ')+a],[/^(.+) сносит соперника: (.+)$/,(_,a,b)=>a+' demolishes '+b],[/^Это (.+)\. Возврат через 3 секунды$/,(_,a)=>'By '+a+'. Back in 3 seconds'],[/^(.+) вернётся через 3 секунды$/,(_,a)=>a+' is back in 3 seconds'],
  [/^(?:Выигрывает команда «(.+)»\. )?(.+ \d+:\d+ .+?)( в дополнительное время)?\.$/,(_,w,s,o)=>(w?w+' win. ':'')+s+(o?' after overtime':'')+'.'],[/^C — камера: (.+)$/,(_,a)=>'C: camera '+tr(a)],[/^Гараж: (.+)$/,(_,a)=>'Garage: '+tr(a)],[/^Скорость (.+)$/,(_,a)=>'Speed '+a],[/^снос «(.+)»$/,(_,a)=>'“'+tr(a)+'” demo'],[/^Краска «(.+)»\. Чтобы вас не путали, под машиной светится цвет команды\.$/,(_,a)=>tr(a)+' paint. Your team colour glows under the car so nobody mixes you up.'],
  [/^Чемпион: (.+)$/,(_,a)=>'Champions: '+a],[/^Тур (\d+) из (\d+)$/,(_,a,b)=>`Round ${a} of ${b}`],[/^Команды: (\d+)$/,(_,a)=>'Teams: '+a],[/^1\/(\d+) финала$/,(_,a)=>'Round of '+a*2],[/^Игрок (\d)$/,(_,a)=>'Player '+a],[/^Счёт: (.+)$/,(_,a)=>'Score: '+a],[/^Сила: (\d+)$/,(_,a)=>'Strength: '+a],[/^Удалить команду (.+)$/,(_,a)=>'Remove team '+a],[/^За: (.+)$/,(_,a)=>'As '+a]];
 function tr(s){if(lang==='ru'||!/[А-Яа-яЁё]/.test(s))return s;const t=s.trim();if(!t)return s;const p=Object.hasOwn(EN,t)?EN[t]:null;if(p!==null)return s.replace(t,()=>p);if(t.includes(' · '))return s.replace(t,()=>t.split(' · ').map(tr).join(' · '));for(const[r,f]of ENR){const m=t.match(r);if(m)return s.replace(t,()=>f(...m))}return s}
@@ -1109,17 +1121,41 @@ function toast(t,who,raw){const w=$('dv');w.replaceChildren(...(who?[el('b',{cla
 function admShow(){if(!isDev())return;$('adm').hidden=false;admUI()}
 const admHide=()=>{$('adm').hidden=true};
 function admUI(){const w=$('adm');if(w.hidden)return;const B=(t,f,p)=>{const b=el('button',{textContent:t,onclick:e=>{e.currentTarget.blur();f()}});if(p!==undefined)pressed(b,p);return b},R=(...k)=>el('div',{className:'r'},...k),old=w.querySelector('input'),i=old||el('input',{maxLength:80,autocomplete:'off',ariaLabel:'Объявление',placeholder:tr('Текст объявления'),onkeydown:e=>{if(e.key==='Enter')tell()}}),tell=()=>{const t=i.value.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f]/g,'').trim();if(t){i.value='';admDo('say',t)}},foc=document.activeElement===i,live=LIVE()&&!paused;
- const ps=net?net.o.filter(k=>k!==net.me&&pres(k)):[];
+ const bl=[...bans.values()].filter(banLive),ps=net?net.o.filter(k=>k!==net.me&&pres(k)):[];
  w.replaceChildren(el('h2',{},el('span',{textContent:'Админ-панель'}),B('✕',admHide)),
+  ...(net?[el('small',{textContent:'Игроки в комнате'}),...(ps.length?ps.flatMap(k=>{const id=idOf(k),nn=peerName(k),L=[el('div',{className:'pn'},el('b',{className:'nm'},...nameEls(nn)))];if(admPeer(k))return L;const D=b=>{b.disabled=!id;return b};L.push(R(B('Удалить',()=>admDo('kick',k)),D(B('Таймаут',()=>{admT=admT===k?'':k;admC='';admUI()},admT===k)),D(B(admC===k?'Точно?':'Бан',()=>{if(admC===k)return banDo(id,nn,0);admC=k;admT='';admUI()}))));if(admT===k)L.push(R(...[[5,'5 мин'],[30,'30 мин'],[60,'1 ч'],[1440,'1 день']].map(([m,t])=>B(t,()=>banDo(id,nn,m)))));return L}):[el('p',{textContent:'Кроме вас, никого.'})])]:[]),
   ...(live?[...(training?[]:[el('small',{textContent:'Счёт'}),R(B(TN[0]+' +1',()=>admDo('score',[0,1])),B(TN[1]+' +1',()=>admDo('score',[1,1]))),R(B(TN[0]+' -1',()=>admDo('score',[0,-1])),B(TN[1]+' -1',()=>admDo('score',[1,-1]))),el('small',{textContent:'Время'}),R(B('+30 с',()=>admDo('time',30)),B('-30 с',()=>admDo('time',-30)))]),
    el('small',{textContent:'Гравитация'}),R(B('Луна',()=>admDo('grav',.35),G<G0*.6),B('Обычная',()=>admDo('grav',1),abs(G-G0)<.1),B('Тяжёлая',()=>admDo('grav',1.7),G>G0*1.2)),
    el('small',{textContent:'Поле'}),R(B('Мяч в центр',()=>admDo('ball',0)),B('Бесконечное турбо',()=>admDo('inf',adm.inf?0:1),!!adm.inf)),...(training?[]:[R(B('Остановить ботов',()=>admDo('fz',adm.fz?0:1),!!adm.fz),B('Завершить матч',()=>admDo('end',0)))])]:[el('p',{textContent:'Счёт, время, гравитация и остальное появятся здесь во время матча.'})]),
   el('small',{textContent:'Объявление'}),R(i,B('Сказать',tell)),
-  ...(net?[el('small',{textContent:'Игроки в комнате'}),...(ps.length?ps.map(k=>R(el('b',{className:'nm',textContent:peerName(k)}),B('Удалить',()=>admDo('kick',k)))):[el('p',{textContent:'Кроме вас, никого.'})])]:[]));if(foc)i.focus()}
+  ...(bl.length?[el('small',{textContent:'Баны и таймауты'}),...bl.map(q=>R(el('b',{},el('span',{className:'nm',textContent:q[1]}),' · ',el('span',{textContent:q[2]===0?'навсегда':'ещё '+banLeft(q)})),B('Снять',()=>banDo(q[0],q[1],-1))))]:[]));if(foc)i.focus()}
 setInterval(()=>{if(!$('adm').hidden&&!$('adm').matches(':hover'))admUI()},700);
 $('ab').onclick=e=>{e.currentTarget.blur();$('adm').hidden?admShow():admHide()};
 // подтверждение имени ключом
 function keyBox(name,n){const q=roleOf(n),i=el('input',{type:'password',autocomplete:'off',ariaLabel:q.h,placeholder:tr(q.h)}),go=async()=>{if(i.value.trim().startsWith(q.pre)&&await devKey(i.value)){const x=pfPend||{};pfAsk='';pfPend=null;pfErr='';name?pfNew(name,x):pfUI()}else{pfErr='Ключ не подошёл.';pfUI()}};i.onkeydown=e=>{if(e.key==='Enter')go()};return[el('h2',{textContent:q.h}),el('p',{textContent:q.d}),el('div',{className:'jc pj'},i,el('button',{textContent:'Подтвердить',onclick:go}))]}
+/* ---------- баны и таймауты ----------
+   У каждого браузера свой ключ, по нему игрока узнают даже под другим именем. Запись о бане подписана ключом разработчика,
+   поэтому её нельзя подделать: игры хранят такие записи и пересказывают друг другу. Срок: 0 — навсегда, -1 — снят. */
+let dvP=null,bans=new Map(),admT='',admC='';const iC=new Map(),PUBL={name:'ECDSA',namedCurve:'P-256'};
+try{for(const r of JSON.parse(localStorage['turbobol-bans']||'[]'))if(banShape(r))bans.set(r[0],r)}catch(e){}
+function banShape(r){return Array.isArray(r)&&r.length===5&&/^[\w-]{22}$/.test(r[0])&&typeof r[1]==='string'&&r[1].length<=16&&Number.isInteger(r[2])&&r[2]>=-1&&Number.isInteger(r[3])&&typeof r[4]==='string'&&r[4].length<100}
+const banSave=()=>{const now=Date.now();for(const[k,r]of bans)if(r[2]>0&&r[2]<now-6048e5)bans.delete(k);while(bans.size>200)bans.delete(bans.keys().next().value);try{localStorage['turbobol-bans']=JSON.stringify([...bans.values()])}catch(e){}},banLive=r=>!!r&&(r[2]===0||r[2]>Date.now()),banned=id=>{const r=id&&bans.get(id);return banLive(r)?r:null};
+const pubId=async raw=>b64u(await crypto.subtle.digest('SHA-256',raw)).slice(0,22);
+// ключ этого браузера
+const myDev=()=>dvP||(dvP=(async()=>{let j=null;try{j=JSON.parse(localStorage['turbobol-id']||'null')}catch(e){}let k=null;if(j)try{k=await crypto.subtle.importKey('jwk',j,PUBL,true,['sign'])}catch(e){}if(!k){k=(await crypto.subtle.generateKey(PUBL,true,['sign','verify'])).privateKey;j=await crypto.subtle.exportKey('jwk',k);try{localStorage['turbobol-id']=JSON.stringify(j)}catch(e){}}
+ const raw=new Uint8Array([4,...ub64(j.x),...ub64(j.y)]);return{k,u:b64u(raw),id:await pubId(raw)}})());
+let myId='';myDev().then(d=>{myId=d.id}).catch(()=>{});
+async function idHello(n){try{const d=await myDev();for(let i=0;i<40&&!n.me;i++)await new Promise(r=>setTimeout(r,100));if(net!==n||!n.me)return;n.us=b64u(await crypto.subtle.sign(DALG,d.k,utf('turbobol|id|'+n.code+'|'+n.me)));n.u=d.u;n.sent='';if(net===n)beat()}catch(e){}}
+function idOf(k){const p=pres(k);if(!p||typeof p.u!=='string'||typeof p.us!=='string'||p.u.length>100||p.us.length>100)return'';const c=net.code+k+p.u+p.us,v=iC.get(c);if(v!==undefined)return v;if(iC.size>200)iC.clear();iC.set(c,'');const m=utf('turbobol|id|'+net.code+'|'+k);
+ (async()=>{try{const raw=ub64(p.u),q=await crypto.subtle.importKey('raw',raw,PUBL,false,['verify']);if(await crypto.subtle.verify(DALG,q,ub64(p.us),m)){const id=await pubId(raw);iC.set(c,id);if(net){if(bans.has(id))banBeat(true);heard()}admUI()}}catch(e){}})();return''}
+const banLeft=r=>{const m=max(1,Math.ceil((r[2]-Date.now())/6e4));return m<100?m+' мин':m<2880?Math.round(m/60)+' ч':Math.round(m/1440)+' дн'},banMsg=r=>r[2]===0?'Вы забанены в игре по сети. С ботами играть можно.':`Вам дали таймаут. По сети можно будет играть через ${banLeft(r)}.`;
+const banToast=r=>toast(r[2]===-1?'Бан снят: '+r[1]:r[2]===0?'Забанен: '+r[1]:`Таймаут на ${banLeft(r)}: ${r[1]}`,`[${ROLES[0].tag}] grd444`);
+function banTell(r){const n=net;if(!n)return;n.bq=[[r,performance.now()+8000],...(n.bq||[]).filter(x=>x[0][0]!==r[0])].slice(0,2);banBeat(true)}
+// подсказываем одну-две записи: сначала про тех, кто сейчас в комнате, потом остальные по кругу
+function banBeat(f){const n=net;if(!n)return;const now=performance.now();if(!f&&now<(n.bt||0))return;n.bt=now+3000;const q=(n.bq||[]).filter(x=>x[1]>now).map(x=>x[0]),all=[...bans.values()];for(const p of n.ch.peers()){const r=bans.get(idOf(p.peer));if(r&&q.length<2&&!q.includes(r))q.push(r)}if(all.length&&q.length<2){const r=all[(n.bi=(n.bi||0)+1)%all.length];if(!q.includes(r))q.push(r)}const j=JSON.stringify(q);if(j!==n.bj){n.bj=j;say(n.ch,{bn:q.length?q:null})}}
+function banHear(l){if(!Array.isArray(l)||l.length>3)return;for(const r of l){if(!banShape(r))continue;const o=bans.get(r[0]);if(o&&o[3]>=r[3]||r[3]>Date.now()+864e5)continue;const c=JSON.stringify(r);if(iC.get(c)!==undefined)continue;iC.set(c,'');check('ban|'+JSON.stringify(r.slice(0,4)),r[4]).then(ok=>{const o=bans.get(r[0]);if(!ok||o&&o[3]>=r[3])return;bans.set(r[0],r);banSave();if(net&&Date.now()-r[3]<60000)banToast(r);if(net){banTell(r);if(r[0]===myId&&banLive(r))return quit(banMsg(r));heard()}admUI()})}}
+const banOut=k=>net.bad.has(k)||k!==net.me&&!!banned(idOf(k))&&!admPeer(k),admPeer=k=>peerName(k).startsWith(`[${ROLES[0].tag}] `);
+async function banDo(id,name,min){if(!isDev()||!id||id===myId)return;const r=[id,name.replace(/^\[[^\]]*\] /,'').slice(0,16),min===0?0:min<0?-1:Date.now()+min*6e4,Date.now()],o=bans.get(id);if(o&&o[3]>=r[3])r[3]=o[3]+1;r.push(await sign('ban|'+JSON.stringify(r)));bans.set(id,r);banSave();banToast(r);admT=admC='';if(net){banTell(r);heard()}admUI()}
 /* ---------- профиль: вход по имени, у каждого свой гараж, турниры и счёт. Всё лежит в этом браузере ---------- */
 const PFK=['car','acc','wh','tr','dm','pt','fin'],PFC=['#ff8d72','#4fdcd5','#ffd23f','#b9a2ff','#8fd16a','#ff9fc4'];
 let PF={cur:'',list:[],guest:null},pfErr='',pfIn='',pfBad=false,pfTab=0,pfW=['',''],pfWait=false,pfPend=null,pfNote='';try{const d=JSON.parse(localStorage['turbobol-profiles']||'null');if(d&&Array.isArray(d.list))PF={cur:String(d.cur||''),list:d.list.filter(p=>p&&typeof p.n==='string'&&p.id).slice(0,30),guest:d.guest||null}}catch(e){}
@@ -1175,7 +1211,7 @@ const pack=I=>{const q=v=>Math.round(clamp(v,-1,1)*20)+20;return q(I.th)+q(I.st)
  unpack=(n,I)=>{n=Num(n,0,2**27-1,20*(1+64+4096+262144))|0;const q=k=>clamp(((n>>k)&63)/20-1,-1,1);I.th=q(0);I.st=q(6);I.pi=q(12);I.ro=q(18);I.jump=!!(n>>24&1);I.boost=!!(n>>25&1);I.drift=!!(n>>26&1);return I};
 const IDLE=20*(1+64+4096+262144),QI=new T.Quaternion();
 const specOf=(p,k)=>{const a=Array.isArray(p)?p:[],n=[PAINTS,CARS,ACC,RIMS,TRAILS,DEMOS].map(l=>l.length);if(!p){const h=hash(k);return{pt:h%5<2?0:(h>>>4)%TP,car:(h>>>7)%n[1],acc:(h>>>10)%n[2],wh:(h>>>13)%n[3],tr:(h>>>16)%n[4],dm:(h>>>19)%n[5]}}const g=i=>Num(a[i],0,n[i]-1)|0;return{pt:g(0),car:g(1),acc:g(2),wh:g(3),tr:g(4),dm:g(5)}};
-const mine=()=>{const s=mySpec();return{nm:isRes(ownNick())&&!myRole()?tr('Игрок'):nick(ownNick()),...(net&&net.dv?{dv:net.dv}:{}),sp:[s.pt,s.car,s.acc,s.wh,s.tr,s.dm],f:String(set.fin)}};
+const mine=()=>{const s=mySpec();return{nm:isRes(ownNick())&&!myRole()?tr('Игрок'):nick(ownNick()),...(net&&net.dv?{dv:net.dv}:{}),...(net&&net.us?{u:net.u,us:net.us}:{}),sp:[s.pt,s.car,s.acc,s.wh,s.tr,s.dm],f:String(set.fin)}};
 const pres=k=>{const q=net&&net.ch.peers().find(q=>q.peer===k);return q?q.presence:null},here=()=>net.ch.peers().filter(p=>p.kind==='viewer');
 const say=(ch,o)=>{try{const p=ch.presence(o);p&&p.catch&&p.catch(()=>{})}catch(e){}};
 const cfgOk=c=>{c=c||{};const s=c.st==='r'?'r':Num(c.st,0,THEMES.length-1)|0;return{n:Num(c.n,1,3,1)|0,st:s,len:NI5.includes(c.len)?c.len:3,pv:c.pv===1?1:0,lvl:Num(c.lvl,0,2,1)|0}};
@@ -1228,22 +1264,22 @@ const joinCode=()=>{invite='';const c=codeOf(codeIn);if(c.length<6){netErr='В �
 const rooms=()=>lobby?lobby.peers().filter(p=>!p.sameTab&&p.presence.r&&typeof p.presence.r==='object'&&/^g-[a-z0-9]{6}$/.test(p.presence.r.c)).map(p=>p.presence.r):[];
 
 /* комната */
-async function enter(code,create,by){if(!lobby||netBusy)return;if(!pfNow()&&pfFind(set.nick||'')){netErr='Это имя занято аккаунтом на этом устройстве. Войдите в него или впишите другое.';return netUI()}netBusy=true;netErr='';netUI();let ch;
+async function enter(code,create,by){if(!lobby||netBusy)return;if(create&&banned(myId)&&!isDev()){netErr=banMsg(banned(myId));return netUI()}if(!pfNow()&&pfFind(set.nick||'')){netErr='Это имя занято аккаунтом на этом устройстве. Войдите в него или впишите другое.';return netUI()}netBusy=true;netErr='';netUI();let ch;
  try{ch=await(lobby.web?lobby.join(code,create):lobby.join(code))}catch(e){netBusy=false;netErr=e&&e.code==='missing'?NOROOM:e&&e.code==='no_route'?'Комната есть, но соединиться напрямую не вышло. Так бывает в мобильных и рабочих сетях: попробуйте другую сеть или Wi-Fi.':e&&e.code==='not_permitted'?'Вам нельзя создавать комнаты на этой странице. Попросите владельца поднять вам доступ.':'Не получилось войти. Попробуйте ещё раз.';return netUI()}
  netBusy=false;net={ch,code,by:!!by,host:!!create,h:create?1:0,hp:null,cfg:cfgOk({n:+set.n,st:set.st==='r'?'r':+set.st,len:3,lvl:+set.lvl}),sl:[],o:[],md:null,mid:0,w:null,t0:performance.now(),rm:new Map(),tk:0,hist:new Uint32Array(1024),ev:[],eid:0,le:-1,sn:0,ls:-1,at:0,rtt:0,vote:0,goal:null,gid:0,on:false,sent:'',pt:0,cmd:0,as:new Map(),bad:new Set(),ad:null,dv:null,hv:null};
  const n=net;net.me=(ch.peers().find(p=>p.sameTab)||{}).peer||null;
- devHello(n);say(ch,{...mine(),...(create?{h:1}:{})});
+ devHello(n);idHello(n);say(ch,{...mine(),...(create?{h:1}:{})});
  ch.onPeers(()=>{if(net===n)heard()},()=>{if(net===n)quit('Комната закрылась.')});if(net===n)heard()}
 function quit(msg){const n=net,was=!!NT;net=null;NT=null;netMenu=false;netErr=msg||'';if(lobby)say(lobby,{r:null});if(n)try{const p=n.ch.leave();p&&p.catch&&p.catch(()=>{})}catch(e){}if(garage)closeGarage();if(was)toMenu();$('nst').hidden=true;showNet()}
 const wish=t=>{net.w=t;say(net.ch,{w:t});if(net.host)assign();netUI()};
 /* кто хост: у кого старше номер; если хост ушёл, комнату берёт следующий по порядку входа */
-function heard(){const n=net,ps=here().filter(p=>!n.bad.has(p.peer)),meP=ps.find(p=>p.sameTab);if(meP)n.me=meP.peer;if(!n.me)return;
+function heard(){const n=net;if(!n)return;for(const p of here())if(!p.sameTab)banHear(p.presence.bn);if(net!==n)return;const ps=here().filter(p=>!banOut(p.peer)||p.peer===n.hp&&!n.host),meP=ps.find(p=>p.sameTab);if(meP)n.me=meP.peer;if(!n.me)return;
  let hp=null;for(const p of ps){const h=p.sameTab?(n.host?n.h:0):Num(p.presence.h,0,1e6);if(h>0&&(!hp||h>hp.h||h===hp.h&&p.peer<hp.p))hp={h,p:p.peer}}
  if(hp){if(n.host&&hp.p!==n.me){n.host=false;n.ls=-1;say(n.ch,{h:null,o:null,cfg:null,sl:null,md:null,s:null});say(lobby,{r:null})}if(n.hp!==hp.p){n.hp=hp.p;n.ls=-1;n.at=performance.now()}n.h=max(n.h,hp.h)}else if(n.hp&&!n.host)n.hp=null;
  for(const p of ps)if(!p.sameTab)admHear(p);if(net!==n)return;
- if(n.host){members(ps);for(const p of ps)if(!p.sameTab)feedIn(p)}else if(n.hp){const q=pres(n.hp);if(q)follow(q)}
+ if(n.host){members(ps);for(const p of ps)if(!p.sameTab)feedIn(p)}else if(n.hp){if(banOut(n.hp))return quit('Хост этой комнаты забанен. Выберите другую.');const q=pres(n.hp);if(q)follow(q)}
  netUI()}
-function members(ps){const n=net,ids=ps.map(p=>p.peer).filter(k=>!n.bad.has(k)),o=n.o.filter(k=>ids.includes(k));for(const k of ids)if(!o.includes(k))o.push(k);n.o=o;for(const k of[...n.rm.keys()])if(!ids.includes(k))n.rm.delete(k);assign()}
+function members(ps){const n=net,ids=ps.map(p=>p.peer).filter(k=>!banOut(k)),o=n.o.filter(k=>ids.includes(k));for(const k of ids)if(!o.includes(k))o.push(k);n.o=o;for(const k of[...n.rm.keys()])if(!ids.includes(k))n.rm.delete(k);assign()}
 function assign(){const n=net,N=n.on?n.md.n:n.cfg.n,old=n.sl,sl=Array(N*2).fill(''),wt=k=>k===n.me?n.w:(pres(k)||{}).w,free=t=>{for(let i=0;i<N;i++)if(!sl[t*N+i])return t*N+i;return-1},left=[];
  for(const k of n.o){const w=wt(k),i=old.indexOf(k),t=i<0?-1:old.length===2*N?i/N|0:i/(old.length/2)|0;if(w===2)continue;if(i>=0&&(n.on||w!==0&&w!==1||w===t)){const j=old.length===2*N&&!sl[i]?i:free(t);if(j>=0){sl[j]=k;continue}}left.push([k,w])}
  for(const[k,w]of left){const c=[0,1].map(t=>sl.slice(t*N,t*N+N).filter(Boolean).length),t=w===0||w===1?w:c[1]<c[0]?1:0;let j=free(t);if(j<0)j=free(1-t);if(j>=0)sl[j]=k}
@@ -1251,7 +1287,7 @@ function assign(){const n=net,N=n.on?n.md.n:n.cfg.n,old=n.sl,sl=Array(N*2).fill(
 /* редкие сообщения: состав, настройки, строка в списке комнат */
 function beat(){const n=net;if(!n)return;const m=mine();if(n.host){const hs=n.sl.filter(Boolean).length,r={c:n.code,h:m.nm,...(n.hv?{v:n.hv}:{}),n:n.o.length,m:(n.on?n.md.n:n.cfg.n)*2,g:n.on};const a={...m,h:n.h,o:n.o.slice(0,24),cfg:n.cfg,sl:n.sl,md:n.md},j=JSON.stringify([a,r]);if(j!==n.sent){n.sent=j;say(n.ch,a);say(lobby,{r:n.cfg.pv?null:r})}}
  else{const j=JSON.stringify(m);if(j!==n.sent){n.sent=j;say(n.ch,m)}}}
-setInterval(()=>{const n=net;if(!n)return;beat();if(n.host)return;const now=performance.now(),con=n.ch.connected();if(!con)n.at=now;
+setInterval(()=>{const n=net;if(!n)return;beat();banBeat();{const r=banned(myId);if(r&&!isDev()&&performance.now()-n.t0>3500)return quit(banMsg(r))}if(n.host)return;const now=performance.now(),con=n.ch.connected();if(!con)n.at=now;
  const gone=!n.hp,stale=NT===n&&st!=='over'&&now-n.at>8000;if(con&&(gone||stale)&&n.o.length){const live=here().map(p=>p.peer),f=n.o.find(k=>live.includes(k)&&(k!==n.hp||!stale));if(f===n.me)lead()}
  else if(gone&&!n.o.length&&now-n.t0>(n.by?5000:7000))quit(n.by?NOROOM:'Комната закрылась.')},500);
 function lead(){const n=net;n.host=true;n.h++;n.hp=n.me;n.sent='';n.on=NT===n&&st!=='over';n.rm.clear();n.ev=[];n.sn+=1000;const ps=here().filter(p=>p.sameTab||n.o.includes(p.peer)||Object.keys(p.presence).length);
@@ -1345,7 +1381,7 @@ function netUI(){const rs=rooms();const lab=rs.length?'Игра по сети ·
    ...(sp.length?[el('p',{},el('span',{textContent:'Смотрят: '}),el('span',{className:'nm',textContent:sp.map(who).join(', ')}))]:[]),
    ...(n.host?[...(WEB?[]:[seg('pv',[[0,'Видна всем в списке'],[1,'Только по коду']])]),seg('n',[[1,'1 на 1'],[2,'2 на 2'],[3,'3 на 3']]),seg('len',NI5.map(v=>[v,v+' мин'])),el('div',{className:'fl2',textContent:'Боты'}),seg('lvl',[[0,'Новичок'],[1,'Профи'],[2,'Чемпион']])]:[]),std,
    n.host?B('Начать матч','big',startNet,{f:'go'}):el('p',{textContent:`${N} на ${N} · ${n.cfg.len} мин`}),
-   el('div',{className:'bar'},B('Только смотреть','alt',()=>wish(2),{p:n.w===2}),B('Гараж','alt',()=>{$('net').hidden=true;openGarage()}),B('Выйти из комнаты','alt',()=>quit())))}
+   el('div',{className:'bar'},B('Только смотреть','alt',()=>wish(2),{p:n.w===2}),B('Гараж','alt',()=>{$('net').hidden=true;openGarage()}),...(isDev()?[B('Админ-панель','alt',admShow)]:[]),B('Выйти из комнаты','alt',()=>quit())))}
  if(fk){const e=[...w.querySelectorAll('[data-f]')].find(e=>e.dataset.f===fk);if(e&&e!==document.activeElement)e.focus({preventScroll:true})}}
 $('mp').onclick=()=>{audio();showNet()};
 function carCar(a,b){if(a.dead>0||b.dead>0)return;const n=a1.copy(b.p).sub(a.p),d=n.length();if(d>2.1||d<1e-3)return;n.divideScalar(d);a.p.addScaledVector(n,-(2.1-d)/2);b.p.addScaledVector(n,(2.1-d)/2);const vn=a2.copy(b.v).sub(a.v).dot(n);if(vn>=0)return;
